@@ -1,86 +1,57 @@
-# TCGRD content generator
+# Tcg.rd content
 
-`generate_post.py` is the reusable Instagram post generator for TCGRD. It
-replaces the old one-off `generate_post.py` / `generate_post2.py` scripts.
+Instagram carousels for [@tcg.rd](https://www.instagram.com/tcg.rd/), the marketplace to buy and sell trading cards in
+the Dominican Republic: https://tcgrd.yap.net.do/
 
-## What changed from the old scripts
+The look is locked. A carousel is true words about Tcg.rd, drawn the same way every time by a local Python and Pillow
+engine: 1080x1350 slides plus a Spanish caption.
 
-- **One function, not two scripts.** `generate_post(...)` takes headline
-  lines, footer text, and a `style` ("gradient" or "dark") and produces a
-  1080x1350 PNG. Both old templates are style presets inside it.
-- **Fixed the spacing bug.** The old scripts pinned the footer to a
-  hardcoded y (1160px / 1250px), which left a big dead gap under short
-  headlines. The footer position is now derived from where the headline
-  actually ends (`headline_bottom + 90px`), so it always sits close to the
-  text. It's still clamped to a minimum bottom margin so it never runs off
-  the canvas on long headlines.
-- **Headline size adapts to line count** (1-2 lines render bigger, 5+ lines
-  render smaller) so short headlines still carry visual weight instead of
-  looking lost, and an auto-shrink pass keeps any single long line from
-  overflowing the canvas width.
-- **Fonts are bundled**, not referenced from `C:/Windows/Fonts/...`. See
-  below — this means the script now runs identically on Windows, macOS, or
-  Linux, and the visuals switched from Arial/Consolas placeholders to
-  JetBrains Mono, matching the site's actual brand typography.
-- **New optional `eyebrow_text` param** — a small tracked-letter label above
-  the headline (e.g. "TRANSPARENCIA DE MERCADO"), useful for stat/testimonial/
-  pillar-labeled posts.
-- **New optional `accent_underline_line` param** — draws a brand-green
-  underline beneath a specific headline line (used for the "confiable" /
-  stat-callout treatment).
+## The command
 
-## Fonts
+In Claude Code, from this folder:
 
-`fonts/` contains JetBrains Mono (OFL-licensed, see `fonts/OFL-LICENSE.txt`):
-ExtraBold (headlines), Bold (eyebrow labels), Medium (footer). These are
-committed alongside the script so generation doesn't depend on what's
-installed system-wide on whichever machine runs it.
+- `/instagram-carousel <idea or brief>`: outline, spec, render and review, then show the sheet for approval.
+- `/instagram-carousel render <slug>`: render a carousel and show the sheet.
+- `/instagram-carousel deliver <slug>`: render and write the final files, only after approval.
 
-## Usage
+The rules, slide types and copy rules are in `.claude/skills/instagram-carousel/SKILL.md`.
 
-Run directly to regenerate the 5-post review batch into `batch_output/`:
+## By hand
+
+From `carousels/`, with `.venv\Scripts\python`:
 
 ```
-pip install pillow numpy
-python3 generate_post.py
+.venv\Scripts\python bin\new_carousel.py <slug>
+.venv\Scripts\python render.py workspace\<folder> --check
+.venv\Scripts\python render.py workspace\<folder>
+.venv\Scripts\python render.py workspace\<folder> --deliver
 ```
 
-Or import the function for one-off posts:
+To post, copy the PNGs from `carousels/delivery/<slug>/` to the phone, post them as one carousel in order, and paste
+`caption.txt`.
 
-```python
-from generate_post import generate_post
+## Self-test
 
-generate_post(
-    headline_lines=["Precios en", "pesos", "dominicanos.", "Como debe ser."],
-    footer_text="Sin conversiones, sin sorpresas · tcgrd.com",
-    output_path="out/pricing_post.png",
-    style="dark",
-    eyebrow_text="Mercado local",
-    accent_underline_line=2,
-)
+Every slide type once, never posted. Run it after any engine change, from `carousels/`:
+
+```
+.venv\Scripts\python render.py examples\all-slide-types.json --check
+.venv\Scripts\python render.py examples\all-slide-types.json
 ```
 
-## The 5 review posts (content pillars)
+## Layout
 
-1. `01_manifesto_gradient.png` — brand manifesto (gradient style)
-2. `02_credibility_dark.png` — platform credibility (dark style, underline accent)
-3. `03_market_pricing_dark.png` — local-currency pricing (dark style, eyebrow + underline)
-4. `04_seller_reviews_gradient.png` — trust via the review system (gradient style, eyebrow)
-5. `05_how_it_works_dark.png` — product flow: list → offer/buy → WhatsApp (dark style, eyebrow)
+- `carousels/render.py`, `lib/`, `bin/`: the engine.
+- `carousels/examples/`: the approved carousel and the self-test.
+- `carousels/brand/BRAND.md`, `carousels/inspiration/FORMAT-DNA.md`: the brand and the locked format.
+- `carousels/assets/`: card images and interface sources, each with its `SOURCES.md`.
+- `carousels/workspace/`: carousels in progress (not in git). `carousels/delivery/`: finished ones.
+- `fonts/`, `tcgrd_brand.json`, `Solo-logo.png`: shared by the engine.
+- `instagram-carousel-tcgrd.md`: the original build manual, kept as history. Some files it names no longer exist.
 
-**Note on content honesty:** TCGM is pre-launch with no real transaction
-volume or user testimonials yet. Posts 3-5 deliberately avoid fabricated
-stats or quotes — they lean on things that are actually true today (real
-local-currency pricing, the actual review mechanism, the actual product
-flow) rather than claims that would need evidence. Once there's real
-activity, swap in real numbers/testimonials — the original stat-post and
-testimonial-post structures (`eyebrow_text` + `accent_underline_line`,
-or `eyebrow_text` alone) are still there in the function, just not used
-with fake data anymore.
+## Notes
 
-## Next steps (not done here)
-
-- n8n workflow: data fetch → image gen (call `generate_post`) → caption gen
-- OpenAI API key for caption generation
-- Instagram posting via Meta Graph API — on hold until the Facebook Page
-  admin situation is resolved
+- **Content honesty:** Tcg.rd is newly launched. Only claims that are true today, with no invented numbers, sales, users,
+  reviews or testimonials. Use real ones once they exist.
+- **Scheduling:** posting is by hand. Instagram posting through Meta is on hold until the Facebook Page admin situation
+  is resolved.

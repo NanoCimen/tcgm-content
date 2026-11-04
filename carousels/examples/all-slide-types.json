@@ -1,0 +1,34 @@
+{
+  "slug": "all-slide-types",
+  "handle": "@tcg.rd",
+  "source": {"kind": "self-test", "ref": "every slide type once, never posted"},
+  "caption": "Self-test del motor. Link en la bio.\n\nNo se publica.",
+  "cta": "link",
+  "sources": [
+    {"asset": "assets/cards/base3-55-slowpoke.png", "provenance": "Pokémon TCG API, images.pokemontcg.io/base3/55_hires.png"},
+    {"asset": "assets/cards/me2-106-meowth.png", "provenance": "Pokémon TCG API, images.pokemontcg.io/me2/106_hires.png"},
+    {"asset": "assets/test-photo.png", "provenance": "generated test pattern, self-test only"}
+  ],
+  "slides": [
+    {"type": "hook", "kicker": "Vende en Tcg.rd", "head": "Cómo vender tus *cartas* en Tcg.rd", "sub": "En 3 pasos, con tus precios en RD$.",
+     "hero": {"kind": "listing", "card": "assets/cards/base3-55-slowpoke.png", "name": "Slowpoke", "set": "Fossil", "price": "RD$150"}},
+    {"type": "flow", "head": "Así de *sencillo*", "sub": "Pones tu precio en RD$. Los coleccionistas te compran o te hacen una oferta.",
+     "pieces": [{"piece": "subir_cartas"}, {"piece": "offer_field", "offer": 135}, {"piece": "whatsapp"}],
+     "steps": [["1. Sube", "Foto y precio"], ["2. Recibe", "Ofertas en RD$"], ["3. Cierra", "Por WhatsApp"]]},
+    {"type": "listing", "head": "Precios *en pesos*", "foot": "Cada carta con su precio en RD$.",
+     "rows": [["Slowpoke", "Fossil", "RD$150", "assets/cards/base3-55-slowpoke.png"], ["Meowth", "Phantasmal Flames", "RD$1,200", "assets/cards/me2-106-meowth.png"]]},
+    {"type": "card", "head": "Una carta, *un precio*", "foot": "La carta completa, como en el mercado.",
+     "src": "assets/cards/me2-106-meowth.png", "name": "Meowth", "set": "Phantasmal Flames", "price": "RD$1,200"},
+    {"type": "steps", "head": "Cómo *funciona*", "foot": "Del anuncio al trato.",
+     "steps": [["Sube tu carta", "Foto y precio en RD$"], ["Recibe ofertas", "De otros coleccionistas"], ["Cierra el trato", "Por WhatsApp"]]},
+    {"type": "compare", "head": "Dos formas de *usarlo*", "foot": "Compra, vende o las dos.",
+     "left": {"title": "Comprador", "items": ["Compra al precio de lista", "O haz una oferta"]},
+     "right": {"title": "Vendedor", "items": ["Pones tu precio en RD$", "Recibes ofertas"]}},
+    {"type": "rows", "head": "Qué es *Tcg.rd*", "foot": "Más colecciones: próximamente.",
+     "rows": [["Cartas", "Pokémon"], ["Precios", "En RD$"], ["Tratos", "Por WhatsApp"]]},
+    {"type": "recap", "head": "En *resumen*", "foot": "Guarda este post para después.",
+     "items": ["Sube tus cartas", "Recibe ofertas", "Cierra por WhatsApp"]},
+    {"type": "image", "src": "assets/test-photo.png", "kicker": "Foto propia", "accent": "Tu *colección* a pantalla completa"},
+    {"type": "statement", "head": "Empieza *hoy*", "sub": "Link en la bio"}
+  ]
+}

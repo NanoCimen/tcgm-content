@@ -1,0 +1,93 @@
+{
+  "slug": "primeros-100",
+  "handle": "@tcg.rd",
+  "source": {
+    "kind": "idea",
+    "ref": "brief from Alejandro",
+    "transcript": "source.txt"
+  },
+  "caption": "Los primeros 100 usuarios que publiquen una carta en Tcg.rd publican sin límite, por ahora. Link en la bio.\n\nPara entrar, crea tu cuenta, sube una carta y publícala.\nMás adelante puede haber un límite de publicación.",
+  "cta": "link",
+  "sources": [
+    {
+      "asset": "assets/cards/base1-58-pikachu.png",
+      "provenance": "Pokémon TCG API, images.pokemontcg.io/base1/58_hires.png. Rights risk accepted by Alejandro for listing-style use."
+    },
+    {
+      "asset": "assets/cards/base3-5-gengar.png",
+      "provenance": "Pokémon TCG API, images.pokemontcg.io/base3/5_hires.png. Rights risk accepted by Alejandro for listing-style use."
+    },
+    {
+      "asset": "assets/cards/base2-54-jigglypuff.png",
+      "provenance": "Pokémon TCG API, images.pokemontcg.io/base2/54_hires.png. Rights risk accepted by Alejandro for listing-style use."
+    },
+    {
+      "asset": "assets/cards/sv3pt5-133-eevee.png",
+      "provenance": "Pokémon TCG API, images.pokemontcg.io/sv3pt5/133_hires.png. Rights risk accepted by Alejandro for listing-style use."
+    }
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "kicker": "Primeros 100 usuarios",
+      "head": "Publica tus cartas *sin límite*",
+      "sub": "Por ahora, para los primeros 100.",
+      "hero": {
+        "kind": "listing",
+        "card": "assets/cards/base1-58-pikachu.png",
+        "name": "Pikachu",
+        "set": "Base",
+        "price": "RD$350"
+      }
+    },
+    {
+      "type": "listing",
+      "head": "Cabe toda tu *colección*",
+      "foot": "Cada carta con su propio precio.",
+      "rows": [
+        [
+          "Gengar",
+          "Fossil",
+          "RD$1,500",
+          "assets/cards/base3-5-gengar.png"
+        ],
+        [
+          "Eevee",
+          "151",
+          "RD$300",
+          "assets/cards/sv3pt5-133-eevee.png"
+        ],
+        [
+          "Jigglypuff",
+          "Jungle",
+          "RD$200",
+          "assets/cards/base2-54-jigglypuff.png"
+        ]
+      ]
+    },
+    {
+      "type": "steps",
+      "head": "Entras con *una carta*",
+      "foot": "Cuentan los primeros 100 que publiquen.",
+      "steps": [
+        [
+          "Crea tu cuenta",
+          "Con tu correo"
+        ],
+        [
+          "Sube tu carta",
+          "Con el botón Subir cartas"
+        ],
+        [
+          "Publícala",
+          "Al mercado de Tcg.rd"
+        ]
+      ]
+    },
+    {
+      "type": "statement",
+      "head": "Publica tu *primera carta*",
+      "sub": "Link en la bio"
+    }
+  ]
+}

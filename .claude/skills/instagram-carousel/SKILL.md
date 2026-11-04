@@ -1,0 +1,185 @@
+---
+name: instagram-carousel
+description: Turn an idea or brief into a finished Tcg.rd Instagram carousel in the locked look (1080x1350 slides plus a Spanish caption), using the local Python and Pillow engine. Use when Alejandro asks for a carousel or post for @tcg.rd, or runs /instagram-carousel.
+argument-hint: "<idea | brief>"
+---
+
+# /instagram-carousel
+
+Request: $ARGUMENTS
+
+Tcg.rd (@tcg.rd) is the marketplace to buy and sell trading cards in the Dominican Republic: prices in RD$, deals closed
+over WhatsApp, live at https://tcgrd.yap.net.do/. It is newly launched. The design is decided, so never design again:
+a carousel is true words about Tcg.rd, drawn the same way every time.
+
+## Forms
+
+- `/instagram-carousel <idea or brief>`: run the whole flow below.
+- `/instagram-carousel render <slug>`: render `carousels/workspace/*-<slug>/` and show the sheet.
+- `/instagram-carousel deliver <slug>`: same, then `--deliver`. Only after Alejandro approved the sheet.
+
+## Rules
+
+- Free only: no paid APIs, services or fonts. If something would cost money, propose the free alternative.
+- No scraping of Instagram, LinkedIn or any other site.
+- Don't commit or push unless he asks. He posts by hand.
+- Ask for facts, never invent them. If the brief lacks a fact a slide needs, ask, one question at a time.
+- Don't change the look, the tokens or the slide layouts to suit one carousel. Add a slide type only when a beat needs
+  one and he agrees.
+
+## Flow
+
+Work from `carousels/`, always with `.venv\Scripts\python`.
+
+1. **Source.** `.venv\Scripts\python bin\new_carousel.py <slug>` creates `workspace/<date>-<slug>/`. Save the brief in
+   `source.txt`.
+2. **Outline.** 5 to 8 slides: hook, one new idea per body slide, closing statement with one ask. No idea twice.
+3. **Spec.** Write `carousel.json`, replacing every scaffold TODO.
+4. **Imagery.** Add card images (see Imagery) and one `sources` entry per asset. Before picking cards, list what's taken:
+   `grep -rhoE "assets/cards/[a-z0-9-]+\.png" examples workspace --include=carousel.json --include=*.json | sort -u`.
+   Every card in a new carousel must be one that list doesn't have.
+5. **Render.** `render.py workspace\<folder> --check`, then render. Fix every warning.
+6. **Review yourself.** Read `slides\sheet.jpg` and every slide at full size, and fix what you see.
+7. **Show him** the sheet and the full-size hook. Flag anything you could not verify. Wait.
+8. **Deliver** after he approves. `--deliver` writes `carousels/delivery/<slug>/`: `slide-01.png` onward, `caption.txt`,
+   `SOURCES.md`. Copy the approved `carousel.json` to `examples/<slug>.json`.
+
+```
+.venv\Scripts\python render.py workspace\<folder> --check
+.venv\Scripts\python render.py workspace\<folder>
+.venv\Scripts\python render.py workspace\<folder> --only 3,5
+.venv\Scripts\python render.py workspace\<folder> --deliver
+```
+
+Output is `slides\slide-N.png` and `slides\sheet.jpg`. The engine is deterministic and skips slides that didn't change.
+
+## The look: Vitrina de producto
+
+Smooth dark green (#031009) with green light from the top right, no grain, grid or scanlines. On body slides the corner
+light is smaller so the accent stays readable. Inter heavy for headlines and body. JetBrains Mono for small labels, the
+handle and everything inside interface pieces. Brand green #00e559 on one word or phrase per headline, written
+`*like this*`. The cover shows the whole card, tilted, in front of its listing row inside a green callout border, with a
+sentence-case headline below. Body slides have the headline at the top, the takeaway on a fixed bottom baseline, the
+visual centred between them, and @tcg.rd small at the bottom right. All tokens live in `carousels/lib/theme.py`, and
+brand colours come from `tcgrd_brand.json`.
+
+## Slide types
+
+| type | required | optional | for |
+|---|---|---|---|
+| hook | kicker, head | sub, hero | first slide |
+| flow | head, pieces | sub, steps, foot | real interface pieces, with step boxes or a takeaway |
+| listing | rows | head, foot, hover | listing rows in the browser frame |
+| card | src, name, price | set, head, foot | one whole card with its listing row |
+| compare | left, right | head, foot, labels | two columns, with optional small row labels |
+| steps | steps | head, foot | 2 to 4 numbered steps |
+| rows | rows | head, foot | label and value boxes |
+| recap | items | head, foot | stacked pills |
+| image | src | kicker, accent, focus | full-bleed own photo; never card art |
+| statement | head | sub | one big claim, also the closing ask |
+
+**Field shapes.**
+- hero: `{"kind": "listing", "card": path, "name": "", "set": "", "price": "RD$150"}` , `{"kind": "photo", "src": path}` or `{"kind": "logo"}` (the mark as the main image)
+- listing rows: `[name, set, "RD$150", card path or omitted]`
+- flow steps: `[["1. Sube", "Foto y precio"], ...]`. steps slide: `[[title, line], ...]`. rows: `[[label, value], ...]`
+- compare: `"labels": ["Alcance", ...]`, `"left": {"title": "", "items": [...]}`, `"right"` the same. Labels and both columns
+  need the same number of rows.
+
+**Pieces for flow.** Each is `{"piece": name, ...}`, drawn by `lib/ui.py` from the TCGM source code:
+- `subir_cartas`, `comprar`
+- `offer_field`: offer, optional width
+- `whatsapp`: optional label; "WhatsApp comprador" and "WhatsApp vendedor" exist on the site
+- `offer_modal`: name, set, offer
+- `listing_row`, `accepted_offer`: card, name, set, price
+- `whatsapp_chat`: contact, status, messages `[{"from": "me" or "them", "time": "", "text": ""}]`. The first message is the
+  real text from `lib/marketplace/whatsapp.ts`, `*bold*` as on WhatsApp. The rest is illustrative, so status is "Chat de
+  ejemplo" and names are made up.
+
+## Schema
+
+```json
+{
+  "slug": "como-vender",
+  "handle": "@tcg.rd",
+  "source": {"kind": "idea", "ref": "brief from Alejandro", "transcript": "source.txt"},
+  "caption": "First line is the hook plus the ask. Link en la bio.\n\nThen two to four short lines.",
+  "cta": "link",
+  "sources": [{"asset": "assets/cards/base3-55-slowpoke.png", "provenance": "where it came from"}],
+  "slides": [
+    {"type": "hook", "kicker": "Vende en Tcg.rd", "head": "Cómo vender tus *cartas* en Tcg.rd", "sub": "En 3 pasos.",
+     "hero": {"kind": "listing", "card": "assets/cards/base3-55-slowpoke.png", "name": "Slowpoke", "set": "Fossil", "price": "RD$150"}},
+    {"type": "flow", "head": "Paso 1: *Sube tu carta*", "foot": "Con tu precio en RD$.", "pieces": [{"piece": "subir_cartas"}]},
+    {"type": "statement", "head": "Empieza *hoy*", "sub": "Link en la bio"}
+  ]
+}
+```
+
+`cta` is `link`, `follow` or `save`, and the closing `sub` must match: "Link en la bio", "Síguenos" or "Guarda este post".
+Default is `link`. Asset paths resolve from the carousel folder, then from `carousels/`.
+
+The lint fails on: unknown type, missing field or asset, an asset with no sources entry, an em dash, a hashtag in the
+caption, more than 20 slides, a scaffold placeholder, decimals, raw USD, a price not in RD$ format, or card art on an
+image slide. It warns on: no hook first, no closing statement last, an unbalanced `*`, overflow, a visual filling under
+50% of its zone, a closing ask that doesn't match `cta`, and two slides in a row with the same type and idea. Treat
+every warning as a fix.
+
+## Copy rules
+
+- Neutral, clear Spanish with "tú", short. No Dominican slang or informal expressions. Sentence case in body and caption.
+- The name is always "Tcg.rd" in copy.
+- Every claim is true today. No invented numbers, users, sales, reviews or testimonials. If a claim depends on how the
+  site behaves, check the code or the live site first.
+- One claim per slide. Headlines two to three lines, takeaways one to two.
+- Direct verbs: Sube, Compra, Vende, Gestiona. Collector to collector, never corporate.
+- Live today: Pokémon. Magic, One Piece and Yu-Gi-Oh! only as "Próximamente".
+- Prices are whole RD$ with es-DO separators: RD$1,200. Never USD or decimals.
+- Caption: first line is the hook plus the ask, then two to four short lines. No hashtags, no em dashes anywhere.
+- The ask is one closing slide. No comment-keyword automation.
+- Leave out the sell flow's "Identificar" step; what it does today is unconfirmed.
+
+## Imagery
+
+- **Interface:** use `lib/ui.py` pieces, not screenshots or video frames. Only draw pieces and states that exist on the
+  site. To add one, read the real component in `F:\Alejandro\Documents\Projects\TCGM` first, take exact values from it,
+  and record it in `assets/ui/SOURCES.md`. No real user names or emails.
+- **Cards:** his own photos, or cards he confirms he may use. He accepted the rights risk for official images from the
+  Pokémon TCG API for listing-style use only. Any other use needs a new decision from him.
+- **Getting a card:** look it up by id at `https://api.pokemontcg.io/v2/cards/<id>`, within its limits (1,000 requests a
+  day and 30 a minute without a key). Download only the few needed, the `_hires` image, into `assets/cards/`, and add it
+  to `assets/cards/SOURCES.md`.
+- **Show each card whole, as a product.** Never crop the artwork for decoration.
+- **No web images in posts:** Pokémon TCG API card images only, shown whole.
+
+## Lessons
+
+Add one line for every correction he makes.
+
+- A visual that leaves a big gap looks unfinished: let it grow to use its zone.
+- Each slide adds one new step. Repetition reads as filler.
+- Text on screens must read on a phone: fewer rows, larger.
+- Video frames looked blurry, so the interface is redrawn from source.
+- Don't show grey placeholder lines.
+- Don't repeat the takeaway in the headline.
+- Match the view to the story: on the site, a seller doesn't see Comprar on their own card, and the offer window is what
+  the buyer sees.
+- Say it's one-to-one where it matters: "Cierra directo con el comprador por WhatsApp", never a group.
+- A sample listing isn't a real one. Check whether it's live, and tell him if it isn't.
+- Tcg.rd supports both RD$ and USD. Buyers see RD$, sellers can list in either. Never say prices are only in pesos or
+  fixed, and don't plan site changes for currency.
+- Use different cards across a carousel, not one card on every slide.
+- Use new cards in every carousel. Never reuse a card from an earlier one, even if it's already downloaded.
+- Don't say "pagar" or hint at paid plans in posts.
+- Slide count follows the content. It doesn't always need to be 5.
+- Don't reuse the same format every time. Pick the cover and visuals for the story: the logo can be the main image, and
+  a real-looking chat beats a button. Read the app in `F:\Alejandro\Documents\Projects\TCGM` to see how the process works.
+
+## Examples
+
+- `carousels/examples/como-vender.json`: the approved full carousel.
+- `carousels/examples/all-slide-types.json`: every slide type once. Re-render it after any engine change.
+- `carousels/brand/BRAND.md` and `carousels/inspiration/FORMAT-DNA.md`: the brand and the locked format.
+
+## Posting
+
+By hand: copy the PNGs from `carousels/delivery/<slug>/` to the phone, post them as one carousel in order, paste
+`caption.txt`.

@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "generated_by": "Claude, audited directly from the TCGM Next.js/Tailwind/Supabase repo (F:\\Alejandro\\Documents\\TCGM)",
+    "generated_note": "Every value here is sourced from actual code (tailwind.config.ts, app/globals.css, components/*), not inferred or guessed. Where something is a finding/inconsistency rather than a settled brand rule, it's called out explicitly in the findings section.",
+    "product_name": "TCGRD",
+    "site_title_tag": "TCGRD — Marketplace",
+    "footer_wordmark_text": "TCG RD",
+    "instagram_handle": "@tcg.rd",
+    "locale": "es (html lang=\"es\")",
+    "default_theme": "dark (html class=\"dark\" is hardcoded in RootLayout)"
+  },
+
+  "colors": {
+    "brand_green": {
+      "hex": "#00e559",
+      "tailwind_token": "brand (flat value, not a 50-900 scale)",
+      "usage": "primary CTA buttons, active nav underline, focus rings, ambient glow, ✓ step-indicator fill, ✓ shadow tints on buttons"
+    },
+    "tcgrd_green_css_var": {
+      "rgb": "16, 220, 120",
+      "css_var": "--tcgrd-green",
+      "note": "Deliberately 'slightly desaturated, not pure neon' per an inline code comment — this is a DIFFERENT, softer green than the flat #00e559 brand token, used specifically for the glow/neon-heading and footer-wordmark text-shadow effects so those don't read as pure neon."
+    },
+    "background_dark": "#0a0a0a",
+    "background_light": "#ffffff (bg-white, gray-900 text) — dark mode is the actual default; light mode exists in Tailwind classes but the app is hardcoded to dark",
+    "glitch_accent_red": "#ff2b6d",
+    "glitch_accent_cyan": "#00e5ff",
+    "button_hover_green": "#00c64b",
+    "grayscale": "Tailwind default gray-50 through gray-900, used extensively for text hierarchy, borders, disabled states",
+    "per_tcg_collection_accents": {
+      "note": "Each TCG on the roadmap carousel gets its own background gradient — not a single flat brand palette, this is a deliberate per-collection identity system.",
+      "pokemon": "active/live collection, uses the core brand green system",
+      "magic": "from-amber-900 via-gray-900 to-black",
+      "onepiece": "from-cyan-900 via-gray-900 to-black",
+      "yugioh": "from-purple-900 via-gray-900 to-black"
+    }
+  },
+
+  "typography": {
+    "primary_font": {
+      "family": "JetBrains Mono",
+      "loaded_via": "next/font/google, CSS var --font-jetbrains",
+      "applied": "Tailwind's font-sans AND font-mono are both mapped to JetBrains Mono in tailwind.config.ts, and body { font-family } in globals.css hardcodes it too — JetBrains Mono is used literally everywhere, headlines and body text alike."
+    },
+    "secondary_font_loaded_but_unused": {
+      "family": "Inter",
+      "loaded_via": "next/font/google, CSS var --font-inter, applied to <body> className alongside jetbrains var",
+      "finding": "Inter is loaded and its CSS var is attached to <body>, but no component in the audited set actually applies font-inter — Tailwind's font-sans resolves to JetBrains Mono, not Inter. Likely a leftover import; worth confirming whether Inter is used anywhere before assuming it's dead weight."
+    },
+    "headline_weight": "font-black (900) for hero H1s, font-bold (700) for neon-heading class — NOT uniformly 900; the neon-heading class comment explicitly says 'not 900/black — less chunky'",
+    "headline_tracking": "tracking-tight on H1s (-0.02em on .neon-heading, -0.03em on .footer-wordmark) — condensed, not default letter-spacing",
+    "section_header_style": "uppercase, class='neon-heading', sizes ranging text-xl to text-5xl depending on section prominence",
+    "label_style": "text-[10px] font-bold uppercase tracking-widest (e.g. sell-flow step labels)",
+    "body_copy_size": "text-sm to text-base, text-gray-400/500 for secondary/supporting copy"
+  },
+
+  "effects": {
+    "neon_heading_glow": {
+      "class": ".neon-heading",
+      "text_shadow": "0px 1px 2px rgba(tcgrd-green,0.6), 0px 2px 8px rgba(tcgrd-green,0.5), 0px 4px 20px rgba(tcgrd-green,0.3)",
+      "used_for": "section headers like 'Tendencia', 'Sube tus cartas para vender'"
+    },
+    "hero_headline_glow": {
+      "note": "Separate from .neon-heading — inline text-shadow on the main marketplace H2: 0_0_30px rgba(0,229,89,0.2) light / 0_0_60px rgba(0,229,89,0.45) dark",
+      "text": "La forma más sencilla de comprar y vender cartas"
+    },
+    "footer_wordmark_glitch": {
+      "class": ".footer-wordmark",
+      "behavior": "RGB channel-split glitch: red (#ff2b6d) and cyan (#00e5ff) offset copies flash briefly (~90ms) every 3s loop via clip-path + transform keyframes, respects prefers-reduced-motion",
+      "text": "TCG RD"
+    },
+    "stat_glitch_placeholder": {
+      "class": ".stat-glitch",
+      "purpose": "Used where there are 'no real aggregate counts yet' — numbers stay permanently scrambled with a jitter/double-vision effect instead of showing a fake number. No color tint, monochrome only.",
+      "brand_relevance": "This is the product's own built-in solution to the 'don't fabricate stats' problem — worth reusing this exact pattern/language in marketing content rather than inventing placeholder numbers."
+    },
+    "ambient_background_glow": {
+      "component": "components/marketplace/AmbientGlow.tsx",
+      "default_color": "#00e559",
+      "shapes": "3 blurred circles, fixed position, pointer-events-none, z-index below content",
+      "specs": [
+        { "size": "420px", "position": "top -32px, left 8%", "blur": "130px", "opacity": "0.10 light / 0.20 dark" },
+        { "size": "560px", "position": "top 28%, right -40px", "blur": "150px", "opacity": "0.08 light / 0.14 dark" },
+        { "size": "480px", "position": "bottom -10%, left 20%", "blur": "140px", "opacity": "0.06 light / 0.12 dark" }
+      ],
+      "performance_note": "promoted to its own GPU layer via will-change/translateZ — purely decorative, kept intentionally subtle (max opacity 0.20)"
+    },
+    "glassmorphism": {
+      "usage": "navbar and hero content cards",
+      "navbar": "bg-white/30 light, bg-[#0a0a0a]/30 dark, backdrop-blur-2xl, backdrop-saturate-[1.8], border-white/20 (light) or white/[0.06] (dark), bottom shadow tinted brand green at 0.08 opacity",
+      "hero_card": "bg-white/[0.04], backdrop-blur-xl, border-white/10, rounded-3xl"
+    },
+    "button_glow": "CTA buttons carry a brand-green drop shadow: 0_4px_14px rgba(0,229,89,0.25) at rest, 0_6px_20px rgba(0,229,89,0.4) on hover, plus a -translate-y-0.5 lift on hover"
+  },
+
+  "spacing_and_shape": {
+    "border_radius": "rounded-lg (buttons/inputs, 8px) to rounded-3xl (hero cards, 24px) — larger radii on bigger/heroier surfaces",
+    "navbar_height": "h-20 (80px)",
+    "container_max_width": "max-w-[1400px] (footer), max-w-2xl/4xl for text blocks",
+    "section_padding": "py-14 default footer, pt-12/pb-8 compact variant; generous vertical rhythm between marketplace sections (mb-28 seen on trending section)",
+    "mobile_touch_target": "buttons get min-height: 44px below 640px width — accessibility-conscious"
+  },
+
+  "animation": {
+    "library": "framer-motion (imported as \"motion/react\") — the \"motion\" package, not just \"framer-motion\" directly",
+    "easing": "cubic-bezier(0.16, 1, 0.3, 1) — a snappy ease-out used consistently across fade-in/slide-up/mobile-menu transitions",
+    "named_keyframes": {
+      "fade-in": "opacity 0->1, 0.6s",
+      "slide-up": "translateY(20px)->0 + opacity 0->1, 0.6s",
+      "shake": "error feedback, 0.4s horizontal jitter",
+      "grow": "scaleX(0)->1, 1.5s — likely a progress/price bar fill",
+      "pulse-slow": "4s slow pulse for idle/loading states"
+    },
+    "nav_behavior": "on scroll, nav hides during active scroll and slides back in ~220ms after scrolling stops (revealOnScrollStop pattern) rather than staying permanently pinned"
+  },
+
+  "components": {
+    "note": "Button.tsx and Input.tsx use bg-brand-600/700/900 and focus:border-brand-500 etc. — see findings, these Tailwind classes likely don't resolve since tailwind.config.ts only defines a flat 'brand' color, not a 50-900 scale. Treat these two files as possibly-stale/legacy rather than current brand truth; the navbar's inline bg-brand (flat token) + hover:bg-[#00c64b] pattern is the one that's confirmed working.",
+    "primary_cta_button": {
+      "confirmed_working_pattern": "bg-brand text-black font-bold rounded-lg, hover:bg-[#00c64b], glow shadow (see effects.button_glow), hover lift",
+      "example": "'+ Vender' in navbar"
+    },
+    "step_indicator": {
+      "used_in": "sell flow",
+      "steps": ["Foto", "Identificar", "Precio", "Listo"],
+      "style": "circular numbered nodes, filled brand green + black checkmark when done, brand/15 tint + brand border when active, gray-900/gray-800 when pending, connecting bars fill brand green as you progress",
+      "finding": "the 'Identificar' step still exists in the UI even though the project brief states AI photo-ID was removed/disabled — worth confirming whether this step now does something else (manual identify?) or is dead UI."
+    },
+    "card_thumbnail": "next/image with `fill` + responsive `sizes`, gray gradient placeholder (gray-100→200 light, gray-800→900 dark) on missing/broken image — this was a deliberate perf fix (seller photos were shipping full-res originals)",
+    "toast": "bottom-center, bg-gray-900, rounded-lg, slide-up-from-below entrance, auto-dismiss after 4s"
+  },
+
+  "content_structure": {
+    "nav_items": ["Inicio", "Mi colección", "Mercado", "Nosotros (→ Instagram)"],
+    "footer_items": ["© 2026", "Instagram", "Soporte", "Términos", "Privacidad"],
+    "footer_separator": "\"//\" between footer links — a small dev/technical-aesthetic detail, not a plain dot or pipe",
+    "search_placeholder": "\"Buscar cartas y vendedores\", with a ⌘K shortcut affordance shown inline",
+    "hero_headline": "La forma más sencilla de comprar y vender cartas",
+    "hero_subcopy": "Sube tus cartas, compra, vende y conecta con otros coleccionistas de toda República Dominicana — rápido y seguro.",
+    "section_headlines_verbatim": [
+      "Tendencia",
+      "Sube tus cartas para vender",
+      "Compra las cartas que te interesan",
+      "Sé el primero en enterarte",
+      "Gestiona tu colección y recibe ofertas"
+    ],
+    "whatsapp_handoff_message_templates": {
+      "buy_now_buyer_to_seller": "¡Hola {sellerName}! Acabo de comprar tu carta *{cardName}* ({setName}) en TCGRD al precio de lista ({price}).\n\n¿Cuándo y dónde coordinamos la entrega y el pago?",
+      "offer_accepted_seller_to_buyer": "¡Hola {buyerName}! Acepté tu oferta de {price} por mi carta *{cardName}* ({setName}) en TCGRD.\n\n¿Cuándo y dónde coordinamos la entrega y el pago?",
+      "offer_accepted_buyer_to_seller": "¡Hola {sellerName}! Vi que aceptaste mi oferta de {price} por {cardName} ({setName}) en TCGRD.\n\n¿Cuándo y dónde coordinamos la entrega y el pago?",
+      "tone_note": "Friendly, informal 'tú' register, exclamation-point warmth, always ends on the same practical logistics question — this is the actual template tone to match for any WhatsApp-adjacent marketing copy."
+    },
+    "multi_tcg_roadmap": {
+      "note": "This is NOT hypothetical — it's already built into the product as a hero carousel.",
+      "pokemon": { "status": "live/active", "publisher_shown": false },
+      "magic": { "name_shown_as": "Magic: Earth", "publisher": "BY WIZARDS OF THE COAST", "status": "Próximamente" },
+      "onepiece": { "name_shown_as": "One Piece", "publisher": "BY BANDAI NAMCO", "status": "Próximamente" },
+      "yugioh": { "name_shown_as": "Yu-Gi-Oh!", "publisher": "BY KONAMI", "status": "Próximamente" }
+    },
+    "price_formatting": "USD stored internally, converted to DOP for display via `RD$${Math.round(dop).toLocaleString('es-DO')}` — always shown as RD$ with es-DO thousands separators, never raw USD to the user"
+  },
+
+  "imagery_and_assets": {
+    "logo_mark": "Solo-logo.png — three angled ellipses forming the brand mark, used at 36x36 in navbar, referenced as /solo-logo.png (public root) and duplicated under /public/images/",
+    "app_icon": "app/icon.png (same mark)",
+    "per_tcg_artwork": {
+      "pokemon-tcg.png": "409KB",
+      "magic-the-gathering-tcg.png": "81KB",
+      "one-piece-tcg.png": "~3-7KB (two variants exist, sizes differ — check for a stale duplicate)",
+      "yu-gi-oh-tcg.png": "38KB"
+    },
+    "decorative_illustrations": ["public/images/bar.png (1.45MB)", "public/images/cards.png (2.8MB)", "public/images/planet.png (2.1MB) — large file sizes, worth checking these are optimized before shipping more pages that use them"],
+    "real_product_demo_videos": {
+      "location": "public/videos/",
+      "files": ["0812.mp4 (26MB)", "gestionarcartas.mp4 (34.5MB)", "mercado.mp4 (25MB)", "wishlist.mp4 (35.8MB)"],
+      "significance": "These are REAL screen recordings of the actual app already embedded on the landing page per the project brief ('video demo embeds on landing page sections'). This directly solves the 'need real footage for the teaser video' problem — no need to wait on a fresh recording, these already exist and show real product flows (mercado.mp4 = marketplace browsing, gestionarcartas.mp4 = managing your cards, wishlist.mp4 = wishlist feature)."
+    }
+  },
+
+  "personality_and_voice": {
+    "confirmed_from_actual_product_copy": [
+      "Direct, benefit-led headlines with action verbs: 'Sube', 'Compra', 'Vende', 'Gestiona' — imperative/second-person, not passive marketing-speak",
+      "Reassurance paired with simplicity claims: 'rápido y seguro' (fast and safe) appended to the core value prop, not oversold",
+      "Community/collector framing: 'conecta con otros coleccionistas de toda República Dominicana' — peer-to-peer, not corporate marketplace voice",
+      "Warm but efficient WhatsApp handoff templates — friendly exclamation openers, but every message resolves to a concrete logistics question, never lingers",
+      "Honest about incompleteness: 'Próximamente' used plainly for unbuilt TCGs, and the stat-glitch pattern deliberately avoids ever showing a fake number rather than inflating one"
+    ],
+    "visual_personality": [
+      "Dark-first (hardcoded dark mode), near-black #0a0a0a base, not pure black — softer, more premium",
+      "Monospace-everywhere (JetBrains Mono) typography gives a technical/legitimate, slightly 'built by developers' feel — consistent with the OpenSea-inspired-legitimacy brief",
+      "Restrained neon: glow effects use a desaturated green (rgb(16,220,120)) rather than pure neon #00e559 specifically to avoid looking gaudy — 'not pure neon' is explicit in the code comments",
+      "One deliberate glitch/cyberpunk accent (footer wordmark RGB channel-split) as a signature flourish rather than a pervasive effect — used sparingly, once, not repeated everywhere",
+      "Glassmorphism (blurred, translucent surfaces) on navbar and hero cards for a premium, layered depth feel"
+    ]
+  },
+
+  "findings_and_inconsistencies": [
+    {
+      "finding": "Button.tsx and Input.tsx reference Tailwind classes like bg-brand-600, bg-brand-700, bg-brand-900, focus:border-brand-500, focus:ring-brand-500/20 — but tailwind.config.ts only defines colors.brand as a single flat hex (#00e559), not a 50-900 shade scale. These classes likely fail to resolve to any real color.",
+      "why_it_matters": "If these components are still in use anywhere, buttons/inputs built with them may be rendering unstyled/wrong-colored rather than brand green. The navbar's '+ Vender' button uses a different, confirmed-working pattern (bg-brand + inline hex hover color) — worth checking whether Button.tsx is legacy and safe to ignore, or still wired into a live page."
+    },
+    {
+      "finding": "The site's actual <meta name=\"description\"> (in app/layout.tsx) reads 'Marketplace de cartas Pokemon para coleccionistas en Republica Dominicana' — Pokémon-exclusive language.",
+      "why_it_matters": "This directly contradicts the Instagram bio decision to keep copy TCG-generic since the platform isn't Pokémon-only (Magic/One Piece/Yu-Gi-Oh! are already on the roadmap in-product as 'Próximamente'). Worth updating this meta description for consistency and SEO accuracy once the multi-TCG expansion is closer, or leaving it Pokémon-specific deliberately if that's intentional messaging for now — but the two channels (site meta vs. Instagram bio) are currently inconsistent with each other."
+    },
+    {
+      "finding": "components/sell/StepIndicator.tsx still shows an 'Identificar' (Identify) step in the sell flow, even though the project brief states AI photo-ID was removed/disabled to avoid Anthropic API costs.",
+      "why_it_matters": "Either this step now does something else (manual card search/identify without AI), or it's dead/confusing UI left over from before AI-ID was disabled. Worth a quick check of components/sell/AIIdentification.tsx and SellFlow.tsx to see what actually happens at that step now, since it affects both the real user flow and what the teaser video should show."
+    },
+    {
+      "finding": "Inter font is loaded via next/font/google and its CSS variable is attached to <body>, but Tailwind's font-sans is remapped to JetBrains Mono, and no component sampled here applies font-inter directly.",
+      "why_it_matters": "Possible dead dependency/unused font load (minor performance cost, one extra Google Font fetch for nothing) — not a brand issue, just a possible cleanup item."
+    },
+    {
+      "finding": "public/images/bar.png, cards.png, and planet.png are large (1.4MB, 2.8MB, 2.1MB respectively) for what are described as decorative illustrations.",
+      "why_it_matters": "Worth confirming these are compressed/served responsively wherever they're used — CardThumbnail.tsx already had to fix exactly this kind of unoptimized-image issue for seller photos."
+    }
+  ]
+}
