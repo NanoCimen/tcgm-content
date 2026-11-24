@@ -38,9 +38,11 @@ Work from `carousels/`, always with `.venv\Scripts\python`.
 4. **Imagery.** Add card images (see Imagery) and one `sources` entry per asset. Before picking cards, list what's taken:
    `grep -rhoE "assets/cards/[a-z0-9-]+\.png" examples workspace --include=carousel.json --include=*.json | sort -u`.
    Every card in a new carousel must be one that list doesn't have.
+   After downloading a card, run `.venv\Scripts\python bin\upscale_cards.py`: it builds a 4x Real-ESRGAN master in
+   `assets/cards/4x/` (free, local, GPU), which the engine uses automatically instead of the small API image.
 5. **Render.** `render.py workspace\<folder> --check`, then render. Fix every warning.
 6. **Review yourself.** Read `slides\sheet.jpg` and every slide at full size, and fix what you see.
-7. **Show him** the sheet and the full-size hook. Flag anything you could not verify. Wait.
+7. **Show him** the sheet, the full-size hook and the caption (written with `/instagram-plan-tcgrd caption <slug>`, A and B). Flag anything you could not verify. Wait.
 8. **Deliver** after he approves. `--deliver` writes `carousels/delivery/<slug>/`: `slide-01.png` onward, `caption.txt`,
    `SOURCES.md`. Copy the approved `carousel.json` to `examples/<slug>.json`.
 
@@ -51,7 +53,7 @@ Work from `carousels/`, always with `.venv\Scripts\python`.
 .venv\Scripts\python render.py workspace\<folder> --deliver
 ```
 
-Output is `slides\slide-N.png` and `slides\sheet.jpg`. The engine is deterministic and skips slides that didn't change.
+Output is `slides\slide-N.png`, `slides\sheet.jpg` and `slides\caption.txt` (the post caption, from the spec). The engine is deterministic and skips slides that didn't change.
 
 ## The look: Vitrina de producto
 
@@ -142,11 +144,18 @@ every warning as a fix.
 - **Interface:** use `lib/ui.py` pieces, not screenshots or video frames. Only draw pieces and states that exist on the
   site. To add one, read the real component in `F:\Alejandro\Documents\Projects\TCGM` first, take exact values from it,
   and record it in `assets/ui/SOURCES.md`. No real user names or emails.
-- **Cards:** his own photos, or cards he confirms he may use. He accepted the rights risk for official images from the
-  Pokémon TCG API for listing-style use only. Any other use needs a new decision from him.
-- **Getting a card:** look it up by id at `https://api.pokemontcg.io/v2/cards/<id>`, within its limits (1,000 requests a
-  day and 30 a minute without a key). Download only the few needed, the `_hires` image, into `assets/cards/`, and add it
-  to `assets/cards/SOURCES.md`.
+- **Cards:** official images from the Pokémon TCG API only. He accepted the rights risk for listing-style use only. Any
+  other use needs a new decision from him.
+- **Never use photos Alejandro has taken**, including the card photos he uploaded to his own listings on the site. If the
+  official image can't be fetched, wait or ask; don't fall back to his photos.
+- **Getting a card:** look it up by id at `https://api.pokemontcg.io/v2/cards/<id>` (or search by name if the id route
+  fails), within its limits (1,000 requests a day and 30 a minute without a key). Download only the few needed: the
+  card's `images.large` URL, which may be on `images.scrydex.com` for newer sets. Save it into `assets/cards/` and add it
+  to `assets/cards/SOURCES.md`. The API is sometimes down (503/500); retry later.
+- **Upscaling:** card art is drawn larger than the API image, so every card gets a 4x master (`bin/upscale_cards.py`,
+  model `realesrgan-x4plus-anime`, binary in `carousels/tools/realesrgan/`, gitignored). The engine downsamples it with
+  Lanczos. Never edit the original. If the binary is missing, download `realesrgan-ncnn-vulkan` (Windows) from the
+  Real-ESRGAN GitHub releases into that folder.
 - **Show each card whole, as a product.** Never crop the artwork for decoration.
 - **No web images in posts:** Pokémon TCG API card images only, shown whole.
 
@@ -166,18 +175,52 @@ Add one line for every correction he makes.
 - A sample listing isn't a real one. Check whether it's live, and tell him if it isn't.
 - Tcg.rd supports both RD$ and USD. Buyers see RD$, sellers can list in either. Never say prices are only in pesos or
   fixed, and don't plan site changes for currency.
+- Never use photos he has taken, not even his own listing photos from the site. Official API images only (2026-11-18).
 - Use different cards across a carousel, not one card on every slide.
 - Use new cards in every carousel. Never reuse a card from an earlier one, even if it's already downloaded.
 - Don't say "pagar" or hint at paid plans in posts.
+- Card images looked soft when enlarged: always build the 4x master before rendering (2026-11-19).
+- Always show the caption with the post, every time slides are shown. Never slides alone (2026-11-19).
 - Slide count follows the content. It doesn't always need to be 5.
 - Don't reuse the same format every time. Pick the cover and visuals for the story: the logo can be the main image, and
   a real-looking chat beats a button. Read the app in `F:\Alejandro\Documents\Projects\TCGM` to see how the process works.
+- New content is a reel, never a reused published post (2026-11-24).
 
 ## Examples
 
 - `carousels/examples/como-vender.json`: the approved full carousel.
 - `carousels/examples/all-slide-types.json`: every slide type once. Re-render it after any engine change.
 - `carousels/brand/BRAND.md` and `carousels/inspiration/FORMAT-DNA.md`: the brand and the locked format.
+
+## Reels (default from 2026-11-24)
+
+New posts go out as reels, not carousels: with 0 followers, carousels got 0 views and a reel got 11. Don't reuse a
+published post. Add `"format": "reel"` to the spec (it drops the "Desliza" hint), render the slides as usual, then:
+
+```
+.venv\Scripts\python bin\make_reel.py workspace\<folder>\slides workspace\<folder>\reel\<slug>.mp4
+```
+
+1080x1920, 30 fps, H.264, no audio (he adds a trending song in the app). Each slide holds ~2.6 s with a slow zoom and
+pushes left into the next; the last holds 3.2 s. 6 or 7 slides land in 15 to 20 s. The slide sits at 80% scale, 250 px
+from the top and 30 px left of centre, clear of Instagram's top bar, caption and right-hand buttons. It also writes
+`<slug>-cover.jpg` (first frame) for the reel cover. Reel caption: 2 to 3 lines, "Link en la bio", 5 hashtags at the
+end (the spec's `caption` still has none; the reel caption lives in `content/captions/<slug>.md`).
+
+Every reel opens on a question hook: the first frame is what people judge in the first second, so the cover headline is
+a question ("¿Cuánto pagarías por...?"), not a title. 3 to 4 reels a week; seller-focused reels first while the market
+has few cards.
+
+**His own clips.** For videos Alejandro records with his own cards and hands over (allowed since 2026-11-24; never his
+photos):
+
+```
+.venv\Scripts\python bin\brand_clip.py <clip> <out.mp4> --hook "¿Cuánto pagarías por *esta carta*?" --tag "Carta real · RD$1,200"
+```
+
+It fills 1080x1920, adds the logo and @tcg.rd, the hook for the first 3 s (`--hook-for`), and "Link en la bio" for the
+last 2.5 s (`--cta`), with no audio unless `--keep-audio`. `--start` and `--length` trim. A price in `--tag` must be
+the card's real price on the site.
 
 ## Posting
 

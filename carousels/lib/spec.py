@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TYPES = {
     "hook": (["kicker", "head"], ["sub", "hero"]),
     "image": (["src"], ["kicker", "accent", "focus"]),
-    "card": (["src", "name", "price"], ["set", "head", "foot"]),
+    "card": (["src", "name", "price"], ["set", "head", "foot", "variant"]),
     "listing": (["rows"], ["head", "foot", "hover"]),
     "flow": (["head", "pieces"], ["sub", "steps", "foot"]),
     "steps": (["steps"], ["head", "foot"]),
@@ -43,6 +43,15 @@ def resolve(path, folder):
         if candidate.exists():
             return candidate
     return None
+
+
+def master(path):
+    """The 4x Real-ESRGAN master of a card (assets/cards/4x/, built by bin/upscale_cards.py) when there is one."""
+    if path is not None:
+        hires = path.parent / "4x" / path.name
+        if path.parent.name == "cards" and hires.exists():
+            return hires
+    return path
 
 
 def asset_paths(slide):
@@ -97,8 +106,9 @@ def _prices(slide):
     if "price" in hero:
         yield hero["price"]
     for piece in slide.get("pieces", []):
-        if "price" in piece:
-            yield piece["price"]
+        for key in ("price", "list_price"):
+            if key in piece:
+                yield piece[key]
     if slide.get("type") == "listing":
         for row in slide.get("rows", []):
             if len(row) > 2:

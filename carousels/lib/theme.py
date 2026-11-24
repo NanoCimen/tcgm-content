@@ -53,6 +53,7 @@ COVER_SUB = 33
 COVER_KICKER = 30
 COVER_CARD_W, COVER_CARD_X, COVER_CARD_Y, COVER_CARD_ANGLE = 430, 330, 40, -5
 COVER_ROW_Y = 640
+COVER_ROW_GAP = 64  # from the callout's bottom to the kicker's baseline
 COVER_LOGO_W, COVER_LOGO_Y = 620, 190
 LOGO_FROM, LOGO_TO, LOGO_EDGE = (0, 255, 151), (0, 255, 225), 90  # BRAND.md mint gradient; edge in source alpha
 ROW_CSS_W = 372

@@ -2,3 +2,10 @@
 workspace/
 __pycache__/
 *.pyc
+
+# Secrets (Instagram token)
+.env
+.ig-token-state.json
+
+# Real-ESRGAN binary (download, see bin/upscale_cards.py)
+carousels/tools/

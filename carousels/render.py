@@ -1,7 +1,7 @@
 """Tcg.rd carousel renderer.
 
   .venv\\Scripts\\python render.py workspace\\<folder> --check
-  .venv\\Scripts\\python render.py workspace\\<folder>             slides\\slide-N.png + slides\\sheet.jpg
+  .venv\\Scripts\\python render.py workspace\\<folder>             slides\\slide-N.png + sheet.jpg + caption.txt
   .venv\\Scripts\\python render.py workspace\\<folder> --only 3,5
   .venv\\Scripts\\python render.py workspace\\<folder> --deliver   PNGs slide-01.png.., caption.txt, SOURCES.md
 """
@@ -20,14 +20,14 @@ sys.path.insert(0, str(ROOT))
 
 from lib.draw import mono
 from lib.slides import Context, render_slide
-from lib.spec import asset_paths, lint, load, resolve
+from lib.spec import asset_paths, lint, load, master, resolve
 
 
 def fingerprint(slide, spec, folder):
     """Changes when the slide, its assets, or the engine change."""
-    h = hashlib.sha256(json.dumps([slide, spec.get("handle"), len(spec["slides"])], sort_keys=True, ensure_ascii=False).encode())
+    h = hashlib.sha256(json.dumps([slide, spec.get("handle"), spec.get("format"), len(spec["slides"])], sort_keys=True, ensure_ascii=False).encode())
     for path in asset_paths(slide):
-        h.update(resolve(path, folder).read_bytes())
+        h.update(master(resolve(path, folder)).read_bytes())
     for path in sorted((ROOT / "lib").glob("*.py")):
         h.update(path.read_bytes())
     return h.hexdigest()
@@ -75,6 +75,7 @@ def render(spec, folder, out, only=None):
     cache = {key: value for key, value in cache.items() if int(key) <= total}
     cache_file.write_text(json.dumps(cache, indent=1), encoding="utf-8")
     sheet(slides_dir, total)
+    (slides_dir / "caption.txt").write_text(spec["caption"] + "\n", encoding="utf-8")  # posted with these slides
     return slides_dir
 
 

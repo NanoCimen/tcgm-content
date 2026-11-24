@@ -119,7 +119,7 @@ def subir_cartas(k):
     return _button("Subir cartas", "plus", 14, 20, 16, 10, 8, 16, 8, k, BRAND, BLACK, stroke=2.5)
 
 
-def whatsapp(k, label="WhatsApp comprador"):
+def whatsapp(k, label="Escribir al comprador por WhatsApp"):
     return _button(label, "message-circle", 12, 16, 12, 6, 6, 12, 8, k, None, WHATSAPP, border=WHATSAPP_BORDER)
 
 
@@ -138,29 +138,79 @@ def _thumb(im, x, y, w, h, k, image=None, radius=4):
     im.alpha_composite(face, (round(x * k), round(y * k)))
 
 
-def listing_row(k, width, index, name, set_name, price, image=None, hover=False, last=False):
-    """MobileCardRow: number, thumbnail, name and set, then price over Comprar. Price is whole pesos."""
-    h = 88
+VARIANT_SHORT = {"Illustration Rare": "IR", "Special Illustration Rare": "SIR", "Hyper Rare / Rainbow": "Hyper Rare"}
+# lib/cards/constants.ts VARIANT_BADGE_STYLES as (fill, text, border). Tailwind amber-900/40, amber-400, amber-800...
+VARIANT_BADGE = {
+    "Illustration Rare": ((120, 53, 15, 102), (251, 191, 36, 255), (146, 64, 14, 255)),
+    "Special Illustration Rare": ((120, 53, 15, 102), (245, 158, 11, 255), (180, 83, 9, 255)),
+    "Holo": ((22, 78, 99, 102), (34, 211, 238, 255), (21, 94, 117, 255)),
+    "Reverse Holo": ((88, 28, 135, 102), (192, 132, 252, 255), (107, 33, 168, 255)),
+    "Full Art": ((30, 58, 138, 102), (96, 165, 250, 255), (30, 64, 175, 255)),
+}
+_GRAY_BADGE = (GRAY_800, GRAY_400, GRAY_700)
+
+
+def _clamp2(value, room, size, weight):
+    """CSS line-clamp-2 with break-words: up to two lines, the second truncated."""
+    if width_of(value, size, weight) <= room:
+        return [value]
+    words, first = value.split(), ""
+    for i, word in enumerate(words):
+        if first and width_of(first + " " + word, size, weight) > room:
+            return [first, _truncate(" ".join(words[i:]), room, size, weight)]
+        first = (first + " " + word).strip()
+    return [_truncate(value, room, size, weight)]
+
+
+def listing_row(k, width, index, name, set_name, price, image=None, hover=False, last=False, variant=None, lang="EN", own=False):
+    """MobileCardRow: number, thumbnail, name (two lines at most), set, then the rarity badge and language, and price over
+    Comprar. Price is whole pesos. variant None or "Regular" draws no badge, like the site."""
+    room = width - 104 - 12 - width_of(rd(price), 16, 700) - 12
+    names = _clamp2(name, room, 14, 700)
+    line = 19.25  # text-sm leading-snug
+    badge = bool(variant) and variant != "Regular"
+    content = len(names) * line + 16 + 4 + (22 if badge else 16)
+    h = max(64, content) + 24
     im = _canvas(width, h + (0 if last else 1), k)
     box(im, 0, 0, width, h + (0 if last else 1), 0, k, fill=PAGE)
     if hover:
         box(im, 0, 0, width, h, 0, k, fill=HOVER)
-    text(im, 12, 36, 16, str(index), 12, 400, GRAY_600, k)
-    _thumb(im, 44, 12, 48, 64, k, image)
-    room = width - 104 - 12 - width_of(rd(price), 16, 700) - 12  # the column truncates, like CSS truncate
-    text(im, 104, 24, 24, _truncate(name, room, 16, 700), 16, 700, BRAND if hover else WHITE, k)
-    text(im, 104, 48, 16, _truncate(set_name, room, 12, 400), 12, 400, GRAY_500, k)
-    text(im, width - 12, 16, 24, rd(price), 16, 700, WHITE, k, right=True)
-    button = comprar(k, compact=True)
-    im.alpha_composite(button, (round((width - 12) * k) - button.width, round(44 * k)))
+    text(im, 12, h / 2 - 8, 16, str(index), 12, 400, GRAY_600, k)
+    _thumb(im, 44, (h - 64) / 2, 48, 64, k, image)
+    y = (h - content) / 2
+    for part in names:
+        text(im, 104, y, line, part, 14, 700, BRAND if hover else WHITE, k)
+        y += line
+    text(im, 104, y, 16, _truncate(set_name, room, 12, 400), 12, 400, GRAY_500, k)
+    y += 16 + 4
+    x = 104
+    if badge:
+        label = VARIANT_SHORT.get(variant, variant)
+        fill, color, border = VARIANT_BADGE.get(variant, _GRAY_BADGE)
+        bw = 8 + 2 + width_of(label, 11, 700)
+        box(im, x, y, bw, 22, 4, k, fill=fill, border=border)
+        text(im, x + 5, y + 3, 16, label, 11, 700, color, k)
+        x += bw + 8
+    text(im, x, y + (3 if badge else 0), 16, lang, 12, 400, GRAY_600, k)
+    side = 24 + 4 + 24  # price line, space-y-1, Comprar
+    top = (h - side) / 2
+    text(im, width - 12, top, 24, rd(price), 16, 700, WHITE, k, right=True)
+    if own:  # the seller's own card: status dot and label, never Comprar
+        label_w = width_of("Disponible", 12, 400)
+        text(im, width - 12, top + 32, 16, "Disponible", 12, 400, GRAY_600, k, right=True)
+        box(im, width - 12 - label_w - 4 - 8, top + 36, 8, 8, 4, k, fill=(74, 222, 128, 255))  # bg-green-400
+    else:
+        button = comprar(k, compact=True)
+        im.alpha_composite(button, (round((width - 12) * k) - button.width, round((top + 28) * k)))
     if not last:
         box(im, 0, h, width, 1, 0, k, fill=GRAY_900)
     return im
 
 
 def listing(k, width, rows, hover=None):
-    """Stack of rows, each (name, set_name, price). hover is the index of the highlighted row."""
-    parts = [listing_row(k, width, i + 1, *row, hover=(i == hover), last=(i == len(rows) - 1)) for i, row in enumerate(rows)]
+    """Stack of rows, each (name, set_name, price, image, variant). hover is the index of the highlighted row."""
+    parts = [listing_row(k, width, i + 1, *row[:4], hover=(i == hover), last=(i == len(rows) - 1),
+                         variant=row[4] if len(row) > 4 else None) for i, row in enumerate(rows)]
     im = Image.new("RGBA", (parts[0].width, sum(p.height for p in parts)), (0, 0, 0, 0))
     y = 0
     for part in parts:
@@ -169,20 +219,45 @@ def listing(k, width, rows, hover=None):
     return im
 
 
-def accepted_offer(k, width, name, set_name, price, image=None, label="WhatsApp comprador"):
-    """Dashboard offer card, accepted, seller's view. The buyer's name, list price and delivery button are left out."""
-    h = 136
+WA_SELLER, WA_BUYER = "Escribir al comprador por WhatsApp", "Escribir al vendedor por WhatsApp"
+
+
+def _plain_button(k, label, color, fill=None, border=None, icon_name=None):
+    """Dashboard small button: text-xs font-bold px-3 py-1.5 rounded-lg, icon w-3 and gap-1.5 when it has one."""
+    if icon_name:
+        return _button(label, icon_name, 12, 16, 12, 6, 6, 12, 8, k, fill, color, border=border)
+    w, h = 24 + width_of(label, 12, 700), 28
+    im = _canvas(w, h, k)
+    box(im, 0, 0, w, h, 8, k, fill=fill, border=border)
+    text(im, 12, 6, 16, label, 12, 700, color, k)
+    return im
+
+
+def accepted_offer(k, width, name, set_name, price, image=None, role="seller"):
+    """Dashboard OfferCard while the deal is reserved. Seller: WhatsApp to the buyer and Confirmar entrega. Buyer:
+    WhatsApp to the seller and Ver carta. Left out: the other person's name and date, and the seller's Cancelar venta."""
+    room = width - 88 - 16
+    first = whatsapp(k, WA_SELLER if role == "seller" else WA_BUYER)
+    second = (_plain_button(k, "Confirmar entrega", (209, 213, 219, 255), fill=(255, 255, 255, 13),
+                            border=(255, 255, 255, 26), icon_name="check-check") if role == "seller"
+              else _plain_button(k, "Ver carta", GRAY_400, border=(255, 255, 255, 26)))
+    wrap = (first.width + second.width) / k + 8 > room  # flex-wrap
+    h = 92 + 28 + (36 if wrap else 0) + 16
     im = _canvas(width, h, k)
-    box(im, 0, 0, width, h, 16, k, fill=(16, 16, 16, 255), border=(255, 255, 255, 26))
+    box(im, 0, 0, width, h, 16, k, fill=(17, 17, 17, 255), border=(255, 255, 255, 26))
     _thumb(im, 16, 16, 56, 80, k, image, radius=8)
     x = 88
-    badge_w = 16 + width_of("Aceptada", 10, 700)
+    badge_w = 16 + width_of("Reservada", 11, 700)
     box(im, width - 16 - badge_w, 16, badge_w, 20, 10, k, fill=(0, 229, 89, 26), border=(0, 229, 89, 51))
-    text(im, width - 16 - badge_w + 8, 16, 20, "Aceptada", 10, 700, BRAND, k)
-    text(im, x, 16, 20, name, 14, 700, WHITE, k)
+    text(im, width - 16 - badge_w + 8, 18, 16, "Reservada", 11, 700, BRAND, k)
+    text(im, x, 16, 20, _truncate(name, room - badge_w - 8, 14, 700), 14, 700, WHITE, k)
     text(im, x, 36, 16, set_name, 11, 400, GRAY_500, k)
     text(im, x, 60, 20, rd(price), 14, 700, WHITE, k)
-    im.alpha_composite(whatsapp(k, label), (round(x * k), round(92 * k)))
+    im.alpha_composite(first, (round(x * k), round(92 * k)))
+    if wrap:
+        im.alpha_composite(second, (round(x * k), round(128 * k)))
+    else:
+        im.alpha_composite(second, (round(x * k) + first.width + round(8 * k), round(92 * k)))
     return im
 
 
@@ -196,8 +271,8 @@ def offer_field(k, offer, width=400):
     return im
 
 
-def offer_modal(k, card_name, set_name, offer):
-    """The "Hacer una oferta" dialog. The list price hint is left out while the site's format changes."""
+def offer_modal(k, card_name, set_name, offer, list_price=None):
+    """The "Hacer una oferta" dialog, with the "precio de lista" hint when list_price is given."""
     w, h = 448, 382
     inner = w - 48
     im = _canvas(w, h, k)
@@ -207,6 +282,9 @@ def offer_modal(k, card_name, set_name, offer):
     icon(im, "x", w - 44, 35, 20, GRAY_600, k)
     y = 86
     text(im, 24, y, 16, "Tu oferta (RD$)", 12, 700, GRAY_400, k)
+    if list_price is not None:
+        x = 24 + width_of("Tu oferta (RD$)", 12, 700) + 4
+        text(im, x, y, 16, f"· precio de lista: {rd(list_price)}", 12, 400, GRAY_600, k)
     im.alpha_composite(offer_field(k, offer, inner - 2), (round(24 * k), round((y + 24) * k)))
     y += 92
     text(im, 24, y, 16, "Mensaje (opcional)", 12, 700, GRAY_400, k)
@@ -231,9 +309,11 @@ def _chat_lines(value, room, size):
     gap = regular.getlength(" ") / _S
     lines = []
     for paragraph in value.split("\n"):
-        line, used = [], 0
-        for raw in paragraph.split():
-            is_bold = raw.startswith("*")
+        line, used, open_bold = [], 0, False
+        for raw in paragraph.split():  # a *bold span* can cover several words
+            is_bold = open_bold or raw.startswith("*")
+            if raw.count("*") % 2:
+                open_bold = not open_bold
             word = raw.replace("*", "")
             w = (bold if is_bold else regular).getlength(word) / _S
             if line and used + gap + w > room:

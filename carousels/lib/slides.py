@@ -6,17 +6,18 @@ from PIL import Image, ImageFilter, ImageOps
 from lib import theme as T
 from lib import ui
 from lib.draw import H, S, W, Slide, cover, inter, load, mono, rounded, window
-from lib.spec import resolve
+from lib.spec import master, resolve
 
 
 class Context:
     def __init__(self, spec, folder):
         self.handle = spec.get("handle", T.HANDLE)
         self.total = len(spec.get("slides", []))
+        self.reel = spec.get("format") == "reel"  # no swipe hint: a reel plays on its own
         self.folder = folder
 
     def image(self, path):
-        return load(resolve(path, self.folder))
+        return load(master(resolve(path, self.folder)))
 
 
 def amount(price):
@@ -101,10 +102,11 @@ def _card_face(image, width, angle=0):
     return canvas, pad
 
 
-def _callout_row(s, y, name, set_name, price, image):
+def _callout_row(s, y, name, set_name, price, image, variant=None):
     """A listing row pulled out in the green callout border. Returns the callout's bottom."""
     k = (W - 80) * S / T.ROW_CSS_W
-    row = ui.listing_row(k, T.ROW_CSS_W, 1, name, set_name, amount(price), image=image, hover=True, last=True)
+    row = ui.listing_row(k, T.ROW_CSS_W, 1, name, set_name, amount(price), image=image, hover=True, last=True,
+                         variant=variant)
     h = row.height / S
     s.card((36, y, W - 36, y + h + 8), radius=T.CALLOUT_RADIUS, fill=(10, 10, 10, 255), outline=T.CALLOUT_LINE, width=3)
     s.layer(rounded(row, 16), 40, y + 4)
@@ -177,6 +179,7 @@ def _logo_hero(s):
 def hook(slide, ctx):
     hero = slide.get("hero")
     logo_hero = bool(hero) and hero.get("kind") == "logo"
+    text_drop = 0
     s = _base(body=logo_hero)  # a smaller corner light on the logo cover, so the mint mark stays readable
     if logo_hero:
         _logo_hero(s)  # the mark is the picture, so no small one in the corner
@@ -186,20 +189,28 @@ def hook(slide, ctx):
         pass
     elif hero and hero.get("kind", "listing") == "listing":
         art = ctx.image(hero["card"])
-        _callout_row(s, T.COVER_ROW_Y, hero["name"], hero.get("set", ""), hero["price"], art)
+        # A long name wraps and makes the row taller: lift the row and card a little, then move the text down, so the
+        # kicker keeps the same gap below the row as with a one-line name.
+        k = (W - 80) * S / T.ROW_CSS_W
+        row_h = ui.listing_row(k, T.ROW_CSS_W, 1, hero["name"], hero.get("set", ""), amount(hero["price"]), image=art,
+                               hover=True, last=True, variant=hero.get("variant")).height / S + 8
+        extra = max(0, T.COVER_ROW_Y + row_h + T.COVER_ROW_GAP - T.COVER_TEXT_Y)
+        lift = min(extra, 30)
+        text_drop = extra - lift
+        _callout_row(s, T.COVER_ROW_Y - lift, hero["name"], hero.get("set", ""), hero["price"], art, hero.get("variant"))
         face, pad = _card_face(art, T.COVER_CARD_W, T.COVER_CARD_ANGLE)
-        s.layer(face, T.COVER_CARD_X - pad / S, T.COVER_CARD_Y - pad / S)
+        s.layer(face, T.COVER_CARD_X - pad / S, T.COVER_CARD_Y - lift - pad / S)
     elif hero:
         photo = ImageOps.contain(ctx.image(hero["src"]), (T.CONTENT_W * S, 820 * S), Image.LANCZOS)
         s.layer(rounded(photo, 20), (W - photo.width / S) / 2, 60)
-    y = T.COVER_TEXT_Y if hero else 500
+    y = T.COVER_TEXT_Y + text_drop if hero else 500
     s.label(slide["kicker"], 66, y, mono(T.COVER_KICKER, "b"), T.GREEN, tracking=0.03)
     bottom = s.rich(slide["head"], 60, y + 18, 960, inter, T.COVER_HEAD, accent=T.GREEN, tracking=-0.04, leading=1.04,
                     max_lines=2 if hero else 4)
     if slide.get("sub"):
         s.rich(slide["sub"], T.MARGIN, bottom + 6, T.CONTENT_W, lambda z: mono(z, "r"), T.COVER_SUB, fill=T.SOFT,
                tracking=-0.01, max_lines=1 if hero else 2)
-    _foot(s, ctx, swipe=ctx.total > 1)
+    _foot(s, ctx, swipe=ctx.total > 1 and not ctx.reel)
     return s
 
 
@@ -226,14 +237,15 @@ def card(slide, ctx):
     bottom = _takeaway(s, slide.get("foot"))
     art = ctx.image(slide["src"])
     k = (W - 80) * S / T.ROW_CSS_W
-    row_h = 89 * k / S + 8
+    row_h = ui.listing_row(k, T.ROW_CSS_W, 1, slide["name"], slide.get("set", ""), amount(slide["price"]),
+                           variant=slide.get("variant")).height / S + 8
     available = bottom - top
     card_h = min(available - row_h + 20, 600)
     _overflow(s, 300 + row_h, available, "card")
     _zone(s, card_h + row_h - 20, top, bottom, "card")
     width = int(card_h * art.width / art.height)
     y = top + (available - card_h - row_h + 20) / 2
-    _callout_row(s, y + card_h - 20, slide["name"], slide.get("set", ""), slide["price"], art)
+    _callout_row(s, y + card_h - 20, slide["name"], slide.get("set", ""), slide["price"], art, slide.get("variant"))
     face, pad = _card_face(art, width)
     s.layer(face, (W - width) / 2 - pad / S, y - pad / S)
     _foot(s, ctx)
@@ -244,7 +256,8 @@ def listing(slide, ctx):
     s = _base()
     top = _head(s, slide.get("head"))
     bottom = _takeaway(s, slide.get("foot"))
-    rows = [(r[0], r[1], amount(r[2]), ctx.image(r[3]) if len(r) > 3 and r[3] else None) for r in slide["rows"]]
+    rows = [(r[0], r[1], amount(r[2]), ctx.image(r[3]) if len(r) > 3 and r[3] else None, r[4] if len(r) > 4 else None)
+            for r in slide["rows"]]
     k = T.WINDOW_W * S / T.LIST_CSS_W
     frame = window(ui.listing(k, T.LIST_CSS_W, rows, hover=slide.get("hover", 0)), T.WINDOW_W, T.SITE)
     h = frame.height / S
@@ -259,16 +272,19 @@ def _piece(piece, target_h, ctx):
     if name == "whatsapp_chat":
         return ui.whatsapp_chat(T.CONTENT_W, piece["contact"], piece["status"], piece["messages"])
     if name == "offer_modal":
-        return ui.offer_modal(860 * S / 448, piece["name"], piece["set"], piece["offer"])
+        list_price = amount(piece["list_price"]) if piece.get("list_price") else None
+        return ui.offer_modal(860 * S / 448, piece["name"], piece["set"], piece["offer"], list_price)
     art = ctx.image(piece["card"]) if piece.get("card") else None
     if name == "listing_row":
-        css_w = 300
+        css_w = 340  # wide enough for a set name like Phantasmal Flames
         row = ui.listing_row(T.CONTENT_W * S / css_w, css_w, 1, piece["name"], piece["set"], amount(piece["price"]), image=art,
-                             last=True)
+                             last=True, variant=piece.get("variant"), own=piece.get("own", False))
         return window(row, T.CONTENT_W, T.SITE)
     if name == "accepted_offer":
-        css_w = 276  # the narrowest that still holds the WhatsApp button, so the card draws as large as it can
-        return ui.accepted_offer(T.CONTENT_W * S / css_w, css_w, piece["name"], piece["set"], amount(piece["price"]), image=art)
+        label = ui.WA_SELLER if piece.get("role", "seller") == "seller" else ui.WA_BUYER
+        css_w = 88 + 16 + 42 + ui.width_of(label, 12, 700) + 4  # the WhatsApp button on one line; the next one wraps
+        return ui.accepted_offer(T.CONTENT_W * S / css_w, css_w, piece["name"], piece["set"], amount(piece["price"]), image=art,
+                                 role=piece.get("role", "seller"))
     css_h = {"subir_cartas": 40, "offer_field": 52, "whatsapp": 28, "comprar": 32}[name]
     k = target_h * S / css_h
     if name == "subir_cartas":
@@ -276,7 +292,7 @@ def _piece(piece, target_h, ctx):
     if name == "offer_field":
         return ui.offer_field(k, piece.get("offer", 0), width=piece.get("width", 308))
     if name == "whatsapp":
-        label = piece.get("label", "WhatsApp comprador")
+        label = piece.get("label", ui.WA_SELLER)
         css_w = 42 + ui.width_of(label, 12, 700)  # padding, icon and gap from ui.whatsapp
         return ui.whatsapp(min(k, T.CONTENT_W * S / css_w), label)  # stays inside the slide's margins
     return ui.comprar(k)
