@@ -1,4 +1,4 @@
-Estado: archivado · no se publica (el tema como-comprar ya estaba publicado)
+Estado: publicado · 2026-11-24
 
 # como-comprar (reel)
 
