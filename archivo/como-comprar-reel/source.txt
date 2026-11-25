@@ -1,0 +1,11 @@
+Brief from Alejandro, 2026-11-24:
+como-comprar (buyer view: Mercado -> oferta -> WhatsApp while Reservada), for today 6:00 pm, delivered as a reel
+(1080x1920, 15-20 s, slide/zoom transitions, no audio). Short caption (2-3 lines), 5 hashtags, "Link en la bio".
+
+Live on 2026-11-24 (tcgm-beige.vercel.app/collection/pokemon): only Ethan's Magcargo RD$550 and Meowth RD$1,200, both
+already used in released posts, so this carousel uses new cards with example prices, marked "Ejemplo".
+
+Flow checked in TCGM components/cards/CardDetailClient.tsx: "Comprar ahora por RD$X" and "Hacer oferta ->" on the card
+page; while reserved the buyer sees "Reservada para ti por RD$X. Coordina la entrega." and "Escribir al vendedor por
+WhatsApp"; everyone else sees "Carta reservada". Buyer's WhatsApp text: openBuyerDealWhatsApp in
+lib/marketplace/whatsapp.ts.

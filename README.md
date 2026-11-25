@@ -1,57 +1,45 @@
 # Tcg.rd content
 
-Instagram carousels for [@tcg.rd](https://www.instagram.com/tcg.rd/), the marketplace to buy and sell trading cards in
-the Dominican Republic: https://tcgrd.yap.net.do/
+Content for [@tcg.rd](https://www.instagram.com/tcg.rd/), the marketplace to buy and sell trading cards in the
+Dominican Republic. This repo does three things: **track how posts perform**, **write captions**, and **make reels and
+carousels from inspiration you send**.
 
-The look is locked. A carousel is true words about Tcg.rd, drawn the same way every time by a local Python and Pillow
-engine: 1080x1350 slides plus a Spanish caption.
+## Folders
 
-## The command
+| Folder | What's in it |
+|---|---|
+| `inspiracion/` | What you send (screenshots, posts you liked) and `FORMAT-DNA.md`, the locked format |
+| `posts/<YYYY-MM-DD>-<slug>/` | One folder per post, dated by publish day (see below) |
+| `rendimiento/` | `calendar.md` (plan + what went out) and `insights.md` (numbers from the app) |
+| `marca/` | `tcgrd_brand.json`, `BRAND.md`, logo, fonts |
+| `motor/` | The renderer (`render.py`, `lib/`, `bin/`), card and UI assets, Real-ESRGAN, Remotion (`motion/`), `.venv` |
+| `archivo/` | Old manuals and posts that will never go out. Read-only |
 
-In Claude Code, from this folder:
+Each post folder: `carousel.json` (spec), `source.txt` (brief), `slides/slide-01.png`…, `reel.mp4` + `portada.jpg`
+(reels), `caption.md` (first line `Estado: idea | listo | publicado`, then caption A/B and the choice), `fuentes.md`
+(where each image came from).
 
-- `/instagram-carousel <idea or brief>`: outline, spec, render and review, then show the sheet for approval.
-- `/instagram-carousel render <slug>`: render a carousel and show the sheet.
-- `/instagram-carousel deliver <slug>`: render and write the final files, only after approval.
+## How to use it (in Claude Code, from this folder)
 
-The rules, slide types and copy rules are in `.claude/skills/instagram-carousel/SKILL.md`.
+1. **New post:** drop the inspiration in `inspiracion/` and run `/instagram-carousel <idea>`. You get the sheet, the
+   hook and caption A/B to approve. New posts are silent 1080x1920 reels by default.
+2. **Approve:** `/instagram-carousel deliver <slug>` marks it `listo`.
+3. **Post by hand:** copy `reel.mp4` (or the slides in order) to the phone, paste the chosen caption, then set
+   `Estado: publicado · <date>`.
+4. **Captions and calendar:** `/instagram-plan-tcgrd` (calendar), `… caption <slug>`, `… review` after filling
+   `rendimiento/insights.md` from the app's Insights (wait 2 days after posting).
 
 ## By hand
 
-From `carousels/`, with `.venv\Scripts\python`:
+From `motor/`:
 
 ```
-.venv\Scripts\python bin\new_carousel.py <slug>
-.venv\Scripts\python render.py workspace\<folder> --check
-.venv\Scripts\python render.py workspace\<folder>
-.venv\Scripts\python render.py workspace\<folder> --deliver
+.venv\Scripts\python bin\new_carousel.py <slug> [YYYY-MM-DD]
+.venv\Scripts\python render.py ..\posts\<folder> --check
+.venv\Scripts\python render.py ..\posts\<folder>
+.venv\Scripts\python bin\make_reel.py ..\posts\<folder>\slides ..\posts\<folder>\reel.mp4
+.venv\Scripts\python bin\brand_clip.py <your clip> <out.mp4> --hook "¿…?"
+.venv\Scripts\python render.py selftest\all-slide-types.json     # self-test after any engine change
 ```
 
-To post, copy the PNGs from `carousels/delivery/<slug>/` to the phone, post them as one carousel in order, and paste
-`caption.txt`.
-
-## Self-test
-
-Every slide type once, never posted. Run it after any engine change, from `carousels/`:
-
-```
-.venv\Scripts\python render.py examples\all-slide-types.json --check
-.venv\Scripts\python render.py examples\all-slide-types.json
-```
-
-## Layout
-
-- `carousels/render.py`, `lib/`, `bin/`: the engine.
-- `carousels/examples/`: the approved carousel and the self-test.
-- `carousels/brand/BRAND.md`, `carousels/inspiration/FORMAT-DNA.md`: the brand and the locked format.
-- `carousels/assets/`: card images and interface sources, each with its `SOURCES.md`.
-- `carousels/workspace/`: carousels in progress (not in git). `carousels/delivery/`: finished ones.
-- `fonts/`, `tcgrd_brand.json`, `Solo-logo.png`: shared by the engine.
-- `instagram-carousel-tcgrd.md`: the original build manual, kept as history. Some files it names no longer exist.
-
-## Notes
-
-- **Content honesty:** Tcg.rd is newly launched. Only claims that are true today, with no invented numbers, sales, users,
-  reviews or testimonials. Use real ones once they exist.
-- **Scheduling:** posting is by hand. Instagram posting through Meta is on hold until the Facebook Page admin situation
-  is resolved.
+Rules for agents are in `CLAUDE.md`; the full carousel/reel workflow is in `.claude/skills/instagram-carousel/SKILL.md`.

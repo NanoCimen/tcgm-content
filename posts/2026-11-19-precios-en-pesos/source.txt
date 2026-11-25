@@ -1,0 +1,10 @@
+Precios en pesos dominicanos: por qué Tcg.rd muestra tus cartas en RD$
+
+Correction from Alejandro on 2026-11-02: Tcg.rd supports both RD$ and USD. No site changes for currency.
+
+Verified in TCGM on 2026-11-02:
+- Seller, pesos: components/sell/PriceDetails.tsx "Tu precio de venta (RD$)" (saved as a draft). components/dashboard/MyCardsDashboard.tsx, "Publicar al mercado", "Tu precio de venta (RD$)".
+- Seller, dollars: components/cards/CardDetailClient.tsx:961, "Publicar al mercado" on the card page, a $ field written straight to price_usd, with "~ RD$" under it.
+- Stored: price_usd for every price. Peso entries are divided by USD_TO_DOP (lib/marketplace/utils.ts, default 59).
+- Buyer: formatPrice shows RD$ in the market, search and card page. CardDetailClient.tsx:870 shows "$X USD" under the price. PokemonCollectionPage.tsx:251 shows "$X" under the price on the desktop row.
+- Live listings on /api/marketplace: Meowth 20.34 USD (RD$1,200.06), Slakoth 11.34 USD (RD$669.06). The card page shows RD$669.06, $11.34 USD.

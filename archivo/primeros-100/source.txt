@@ -1,0 +1,1 @@
+primeros 100 usuarios no tienen limite de publicacion de cartas (luego puede que haya limita de publicacion de cartas)

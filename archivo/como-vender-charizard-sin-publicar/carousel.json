@@ -1,0 +1,129 @@
+{
+  "slug": "como-vender",
+  "handle": "@tcg.rd",
+  "source": {
+    "kind": "idea",
+    "ref": "brief from Alejandro",
+    "transcript": "source.txt"
+  },
+  "caption": "Así vendes tus cartas en Tcg.rd, en 3 pasos. Link en la bio.\n\nSubes tu carta con tu precio en RD$.\nLos coleccionistas te hacen ofertas.\nCuando aceptas una, la carta queda reservada y cierras directo con el comprador por WhatsApp.",
+  "cta": "link",
+  "sources": [
+    {
+      "asset": "assets/cards/sv3-223-charizard-ex.png",
+      "provenance": "Pokémon TCG API, card sv3-223, image https://images.pokemontcg.io/sv3/223_hires.png. Rights risk accepted by Alejandro for listing-style use."
+    },
+    {
+      "asset": "assets/cards/me2-106-meowth.png",
+      "provenance": "Pokémon TCG API, images.pokemontcg.io/me2/106_hires.png. Rights risk accepted by Alejandro for listing-style use."
+    }
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "kicker": "Vende en Tcg.rd",
+      "head": "Cómo vender tus *cartas* en Tcg.rd",
+      "sub": "En 3 pasos, con tus precios en RD$.",
+      "hero": {
+        "kind": "listing",
+        "card": "assets/cards/sv3-223-charizard-ex.png",
+        "name": "Charizard ex",
+        "set": "Obsidian Flames",
+        "price": "RD$6,000",
+        "variant": "Special Illustration Rare"
+      }
+    },
+    {
+      "type": "compare",
+      "head": "Vender en grupos es *complicado*",
+      "foot": "Todo en un solo lugar.",
+      "labels": [
+        "Alcance",
+        "Orden",
+        "Ofertas"
+      ],
+      "left": {
+        "title": "Grupos de WhatsApp",
+        "items": [
+          "Solo te ven los miembros del grupo",
+          "Tu carta se pierde en el chat",
+          "Se negocia entre mensajes"
+        ]
+      },
+      "right": {
+        "title": "Tcg.rd",
+        "items": [
+          "Cualquier coleccionista que busque tu carta la encuentra",
+          "Cada carta tiene su lugar y su precio en RD$",
+          "Las ofertas llegan directo al vendedor"
+        ]
+      }
+    },
+    {
+      "type": "flow",
+      "head": "Paso 1: *Sube tu carta*",
+      "foot": "Con tu precio en RD$.",
+      "pieces": [
+        {
+          "piece": "subir_cartas"
+        },
+        {
+          "piece": "listing_row",
+          "card": "assets/cards/me2-106-meowth.png",
+          "name": "Meowth",
+          "set": "Phantasmal Flames",
+          "price": "RD$1,200",
+          "variant": "Illustration Rare",
+          "own": true
+        }
+      ]
+    },
+    {
+      "type": "flow",
+      "head": "Paso 2: *Recibe ofertas*",
+      "foot": "Los coleccionistas te hacen ofertas en RD$.",
+      "pieces": [
+        {
+          "piece": "offer_modal",
+          "name": "Charizard ex",
+          "set": "Obsidian Flames",
+          "offer": 5500,
+          "list_price": "RD$6,000"
+        }
+      ],
+      "sub": "Ejemplo de oferta."
+    },
+    {
+      "type": "flow",
+      "head": "Paso 3: *Cierra el trato*",
+      "foot": "Cierra directo con el comprador por WhatsApp.",
+      "pieces": [
+        {
+          "piece": "accepted_offer",
+          "card": "assets/cards/sv3-223-charizard-ex.png",
+          "name": "Charizard ex",
+          "set": "Obsidian Flames",
+          "price": "RD$5,500"
+        },
+        {
+          "piece": "whatsapp_chat",
+          "contact": "Luis",
+          "status": "Chat de ejemplo",
+          "messages": [
+            {
+              "from": "me",
+              "time": "4:05 p. m.",
+              "text": "Hola, acepté tu oferta por Charizard ex por RD$5,500. ¿Cómo coordinamos la entrega?"
+            }
+          ]
+        }
+      ],
+      "sub": "Ejemplo de venta."
+    },
+    {
+      "type": "statement",
+      "head": "Empieza *hoy*",
+      "sub": "Link en la bio"
+    }
+  ]
+}

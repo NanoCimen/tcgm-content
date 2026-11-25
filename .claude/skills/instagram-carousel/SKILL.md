@@ -15,8 +15,9 @@ a carousel is true words about Tcg.rd, drawn the same way every time.
 ## Forms
 
 - `/instagram-carousel <idea or brief>`: run the whole flow below.
-- `/instagram-carousel render <slug>`: render `carousels/workspace/*-<slug>/` and show the sheet.
-- `/instagram-carousel deliver <slug>`: same, then `--deliver`. Only after Alejandro approved the sheet.
+- `/instagram-carousel render <slug>`: render `posts/*-<slug>/` and show the sheet.
+- `/instagram-carousel deliver <slug>`: after Alejandro approves the sheet, set `Estado: listo` in `caption.md` (and
+  the reel, if it is one). He sets `publicado` once it's up.
 
 ## Rules
 
@@ -29,31 +30,34 @@ a carousel is true words about Tcg.rd, drawn the same way every time.
 
 ## Flow
 
-Work from `carousels/`, always with `.venv\Scripts\python`.
+Work from `motor/`, always with `.venv\Scripts\python`. Each post lives in `posts/<YYYY-MM-DD>-<slug>/` (the
+planned publish date): `carousel.json` (spec), `source.txt` (brief), `slides/`, `reel.mp4` + `portada.jpg` for a reel,
+`caption.md` (first line `Estado: idea | listo | publicado`, then A/B and the choice), `fuentes.md`.
 
-1. **Source.** `.venv\Scripts\python bin\new_carousel.py <slug>` creates `workspace/<date>-<slug>/`. Save the brief in
-   `source.txt`.
+1. **Source.** `.venv\Scripts\python bin\new_carousel.py <slug> [YYYY-MM-DD]` creates `posts/<date>-<slug>/` with
+   `Estado: idea`. Save the brief (and what he sent from `inspiracion/`) in `source.txt`.
 2. **Outline.** 5 to 8 slides: hook, one new idea per body slide, closing statement with one ask. No idea twice.
 3. **Spec.** Write `carousel.json`, replacing every scaffold TODO.
 4. **Imagery.** Add card images (see Imagery) and one `sources` entry per asset. Before picking cards, list what's taken:
-   `grep -rhoE "assets/cards/[a-z0-9-]+\.png" examples workspace --include=carousel.json --include=*.json | sort -u`.
+   `grep -rhoE "assets/cards/[a-z0-9-]+\.png" ../posts ../archivo --include=carousel.json | sort -u`.
    Every card in a new carousel must be one that list doesn't have.
    After downloading a card, run `.venv\Scripts\python bin\upscale_cards.py`: it builds a 4x Real-ESRGAN master in
    `assets/cards/4x/` (free, local, GPU), which the engine uses automatically instead of the small API image.
-5. **Render.** `render.py workspace\<folder> --check`, then render. Fix every warning.
+5. **Render.** `render.py ..\posts\<folder> --check`, then render. Fix every warning.
 6. **Review yourself.** Read `slides\sheet.jpg` and every slide at full size, and fix what you see.
 7. **Show him** the sheet, the full-size hook and the caption (written with `/instagram-plan-tcgrd caption <slug>`, A and B). Flag anything you could not verify. Wait.
-8. **Deliver** after he approves. `--deliver` writes `carousels/delivery/<slug>/`: `slide-01.png` onward, `caption.txt`,
-   `SOURCES.md`. Copy the approved `carousel.json` to `examples/<slug>.json`.
+8. **Ready** after he approves: set `Estado: listo` in `caption.md`. Nothing is copied anywhere else; the post folder
+   is the delivery.
 
 ```
-.venv\Scripts\python render.py workspace\<folder> --check
-.venv\Scripts\python render.py workspace\<folder>
-.venv\Scripts\python render.py workspace\<folder> --only 3,5
-.venv\Scripts\python render.py workspace\<folder> --deliver
+.venv\Scripts\python render.py ..\posts\<folder> --check
+.venv\Scripts\python render.py ..\posts\<folder>
+.venv\Scripts\python render.py ..\posts\<folder> --only 3,5
 ```
 
-Output is `slides\slide-N.png`, `slides\sheet.jpg` and `slides\caption.txt` (the post caption, from the spec). The engine is deterministic and skips slides that didn't change.
+Output is `slides\slide-01.png` onward (posting order), `slides\sheet.jpg`, and `fuentes.md` in the post folder. The
+engine is deterministic and skips slides that didn't change. Never re-render a `publicado` post: its slides are what
+went out.
 
 ## The look: Vitrina de producto
 
@@ -62,8 +66,8 @@ light is smaller so the accent stays readable. Inter heavy for headlines and bod
 handle and everything inside interface pieces. Brand green #00e559 on one word or phrase per headline, written
 `*like this*`. The cover shows the whole card, tilted, in front of its listing row inside a green callout border, with a
 sentence-case headline below. Body slides have the headline at the top, the takeaway on a fixed bottom baseline, the
-visual centred between them, and @tcg.rd small at the bottom right. All tokens live in `carousels/lib/theme.py`, and
-brand colours come from `tcgrd_brand.json`.
+visual centred between them, and @tcg.rd small at the bottom right. All tokens live in `motor/lib/theme.py`, and
+brand colours come from `marca/tcgrd_brand.json`.
 
 ## Slide types
 
@@ -117,7 +121,7 @@ brand colours come from `tcgrd_brand.json`.
 ```
 
 `cta` is `link`, `follow` or `save`, and the closing `sub` must match: "Link en la bio", "Síguenos" or "Guarda este post".
-Default is `link`. Asset paths resolve from the carousel folder, then from `carousels/`.
+Default is `link`. Asset paths resolve from the post folder, then from `motor/`.
 
 The lint fails on: unknown type, missing field or asset, an asset with no sources entry, an em dash, a hashtag in the
 caption, more than 20 slides, a scaffold placeholder, decimals, raw USD, a price not in RD$ format, or card art on an
@@ -153,7 +157,7 @@ every warning as a fix.
   card's `images.large` URL, which may be on `images.scrydex.com` for newer sets. Save it into `assets/cards/` and add it
   to `assets/cards/SOURCES.md`. The API is sometimes down (503/500); retry later.
 - **Upscaling:** card art is drawn larger than the API image, so every card gets a 4x master (`bin/upscale_cards.py`,
-  model `realesrgan-x4plus-anime`, binary in `carousels/tools/realesrgan/`, gitignored). The engine downsamples it with
+  model `realesrgan-x4plus-anime`, binary in `motor/tools/realesrgan/`, gitignored). The engine downsamples it with
   Lanczos. Never edit the original. If the binary is missing, download `realesrgan-ncnn-vulkan` (Windows) from the
   Real-ESRGAN GitHub releases into that folder.
 - **Show each card whole, as a product.** Never crop the artwork for decoration.
@@ -190,9 +194,10 @@ Add one line for every correction he makes.
 
 ## Examples
 
-- `carousels/examples/como-vender.json`: the approved full carousel.
-- `carousels/examples/all-slide-types.json`: every slide type once. Re-render it after any engine change.
-- `carousels/brand/BRAND.md` and `carousels/inspiration/FORMAT-DNA.md`: the brand and the locked format.
+- `posts/2026-11-18-como-vender/carousel.json`: the approved full carousel.
+- `motor/selftest/all-slide-types.json`: every slide type once, rendered into `motor/selftest/out/`. Re-render it after
+  any engine change.
+- `marca/BRAND.md` and `inspiracion/FORMAT-DNA.md`: the brand and the locked format.
 
 ## Reels (default from 2026-11-24)
 
@@ -200,14 +205,14 @@ New posts go out as reels, not carousels: with 0 followers, carousels got 0 view
 published post. Add `"format": "reel"` to the spec (it drops the "Desliza" hint), render the slides as usual, then:
 
 ```
-.venv\Scripts\python bin\make_reel.py workspace\<folder>\slides workspace\<folder>\reel\<slug>.mp4
+.venv\Scripts\python bin\make_reel.py ..\posts\<folder>\slides ..\posts\<folder>\reel.mp4
 ```
 
 1080x1920, 30 fps, H.264, no audio (he adds a trending song in the app). Each slide holds ~2.6 s with a slow zoom and
 pushes left into the next; the last holds 3.2 s. 6 or 7 slides land in 15 to 20 s. The slide sits at 80% scale, 250 px
 from the top and 30 px left of centre, clear of Instagram's top bar, caption and right-hand buttons. It also writes
 `<slug>-cover.jpg` (first frame) for the reel cover. Reel caption: 2 to 3 lines, "Link en la bio", 5 hashtags at the
-end (the spec's `caption` still has none; the reel caption lives in `content/captions/<slug>.md`).
+end (the spec's `caption` still has none; the reel caption lives in the post's `caption.md`).
 
 Every reel opens on a question hook: the first frame is what people judge in the first second, so the cover headline is
 a question ("¿Cuánto pagarías por...?"), not a title. 3 to 4 reels a week; seller-focused reels first while the market
@@ -226,5 +231,5 @@ the card's real price on the site.
 
 ## Posting
 
-By hand: copy the PNGs from `carousels/delivery/<slug>/` to the phone, post them as one carousel in order, paste
-`caption.txt`.
+By hand: copy `reel.mp4` (or the PNGs in `slides/`, in order) from `posts/<folder>/` to the phone and paste the
+chosen caption from `caption.md`. Then set `Estado: publicado · <date>` and log it in `rendimiento/calendar.md`.

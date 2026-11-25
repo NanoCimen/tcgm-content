@@ -1,0 +1,24 @@
+Brief from Alejandro: "Cómo vender tus cartas en Tcg.rd" as a 6-slide story, each slide adding one new step.
+
+1. Hook: the cover with Slowpoke and its listing row.
+2. The problem: selling in WhatsApp groups is complicated. His own words, the real reason he built Tcg.rd.
+   The Tcg.rd side only lists things the site really does.
+3. Paso 1, Sube tu carta: Subir cartas button and the listing row with its RD$ price.
+4. Paso 2, Recibe ofertas: the "Hacer una oferta" window (RD$ 135).
+5. Paso 3, Cierra por WhatsApp: the WhatsApp comprador button. Wording: "Cierra directo con el comprador por WhatsApp".
+6. Closing: "Empieza hoy" and "Link en la bio".
+
+No invented numbers. Neutral, clear Spanish with "tú".
+
+Decision: Slowpoke at RD$150 is a sample listing, not live on the site on 2026-11-02. Alejandro chose to keep it.
+
+Re-render, 2026-11-18, against the live site. Only Ethan's Magcargo RD$550 and Meowth RD$1,200 are live.
+- Slowpoke RD$150 and Slakoth are gone. Cover: Ethan's Magcargo RD$550 (live). Step 1 row: Meowth RD$1,200 (live).
+- Steps 2 and 3 use Ethan's Magcargo with an offer of RD$500, which isn't real, so both say "Ejemplo" under the headline.
+- Offer window shows "precio de lista: RD$550" (CardDetailClient.tsx offer modal).
+- Step 3 piece: OfferCard while reserved (MyCardsDashboard.tsx:158): badge "Reservada", "Escribir al comprador por WhatsApp", "Confirmar entrega".
+- Sellers type prices in whole RD$ (lib/marketplace/utils.ts dopInputToUsd; commit 2032b52 "no USD on public pages").
+- Step 3 adds the seller's first WhatsApp message, verbatim from sellerDealText('offer') in lib/marketplace/whatsapp.ts. 'Luis' is made up; status 'Chat de ejemplo'.
+- Step 1 row is the seller's own card: 'Disponible' with a green dot instead of Comprar (MobileCardRow, !canBuy).
+
+- 2026-11-18, Alejandro: never use photos he has taken. Ethan's Magcargo is the official API image (me2pt5-222).

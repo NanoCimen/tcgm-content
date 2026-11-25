@@ -1,0 +1,23 @@
+Quienes somos post. "Remember it doesn't always need to be 5 slides."
+
+Confirmed by Alejandro on 2026-11-03: the post covers the marketplace and says "coleccionistas dominicanos". No names or origin story.
+
+Verified in TCGM on 2026-11-03:
+- Peer to peer in RD: app/terminos/page.tsx, app/privacidad/page.tsx:34.
+- No handling of money: app/terminos/page.tsx ("no interviene, procesa, retiene ni almacena ningun pago"). Seller and buyer agree payment and delivery: terminos section 4.
+- WhatsApp after a closed deal, with the other person: app/soporte/page.tsx.
+- Collections: Magic, One Piece, Yu-Gi-Oh! are "Proximamente" in components/marketplace/MarketplacePage.tsx:67,79,91.
+- Live on /api/marketplace today: Meowth 20.34 USD (RD$1,200.06), Slakoth 11.34 USD (RD$669.06). Slowpoke RD$150 is not live, it is the sample from como-vender.
+
+Round 2, Alejandro on 2026-11-03: too much the same format. Use the logo as the main image, and show a WhatsApp chat closing the deal.
+- First chat message: openBuyNowWhatsApp in lib/marketplace/whatsapp.ts, verbatim, for Meowth at RD$1,200. The site opens it after a buy (components/cards/CardDetailClient.tsx:545).
+- "Transferencia": app/soporte/page.tsx lists it among common payment methods. The other messages and the name "Ana" are illustrative.
+- Slowpoke is no longer used in this carousel.
+
+Round 3, 2026-11-18: re-render against the live site (tcgm-beige.vercel.app, dark only, no flags).
+- Live on /api/marketplace: only Ethan's Magcargo (Ascended Heroes, IR, EN) RD$550 and Meowth (Phantasmal Flames, IR, EN) RD$1,200. price_dop is stored now.
+- Slakoth RD$669 is gone, replaced by Ethan's Magcargo RD$550 official image from the Pokémon TCG API (me2pt5-222).
+- openBuyNowWhatsApp text unchanged in lib/marketplace/whatsapp.ts, so the Meowth chat stays.
+- Listing row redrawn: name 14px, rarity badge and language line (MobileCardRow, PokemonCollectionPage.tsx:299).
+
+- 2026-11-18, Alejandro: never use photos he has taken. Ethan's Magcargo is the official API image (me2pt5-222).

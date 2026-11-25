@@ -1,0 +1,24 @@
+{
+  "slug": "precios-en-pesos",
+  "handle": "@tcg.rd",
+  "source": {"kind": "idea", "ref": "brief from Alejandro", "transcript": "source.txt"},
+  "caption": "Tcg.rd te muestra cada carta con su precio en RD$. Link en la bio.\n\nCompara cartas sin hacer la conversión.\nEn la página de cada carta también ves el precio en USD.\nSi vendes, puedes publicar en pesos o en dólares.",
+  "cta": "link",
+  "sources": [
+    {"asset": "assets/cards/me2-106-meowth.png", "provenance": "Pokémon TCG API, images.pokemontcg.io/me2/106_hires.png. Rights risk accepted by Alejandro for listing-style use."},
+    {"asset": "assets/cards/sv8-212-slakoth.png", "provenance": "Pokémon TCG API, images.pokemontcg.io/sv8/212_hires.png. Rights risk accepted by Alejandro for listing-style use."}
+  ],
+  "slides": [
+    {"type": "hook", "kicker": "Precios en RD$", "head": "Por qué Tcg.rd muestra tus cartas en *RD$*", "sub": "Para comparar sin hacer la conversión.",
+     "hero": {"kind": "listing", "card": "assets/cards/me2-106-meowth.png", "name": "Meowth", "set": "Phantasmal Flames", "price": "RD$1,200"}},
+    {"type": "listing", "head": "Compara sin *calculadora*", "foot": "Cada carta muestra su precio en RD$.",
+     "rows": [["Slakoth", "Surging Sparks", "RD$669", "assets/cards/sv8-212-slakoth.png"], ["Meowth", "Phantasmal Flames", "RD$1,200", "assets/cards/me2-106-meowth.png"]]},
+    {"type": "rows", "head": "¿Prefieres dólares? *También están*", "foot": "Lo ves en la página de cada carta.",
+     "rows": [["Precio de la carta", "En RD$"], ["Debajo del precio", "También en USD"]]},
+    {"type": "compare", "head": "Vende en pesos o *dólares*", "foot": "El comprador ve el precio en RD$.",
+     "labels": ["Publicas desde", "Escribes"],
+     "left": {"title": "En pesos", "items": ["Mi colección", "Tu precio en RD$"]},
+     "right": {"title": "En dólares", "items": ["La página de tu carta", "Tu precio en USD"]}},
+    {"type": "statement", "head": "Busca tu próxima carta *en RD$*", "sub": "Link en la bio"}
+  ]
+}
