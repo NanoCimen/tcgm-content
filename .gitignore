@@ -9,3 +9,6 @@ __pycache__/
 
 # Real-ESRGAN binary (download, see bin/upscale_cards.py)
 carousels/tools/
+
+# Node dependencies (Remotion reel project)
+node_modules/

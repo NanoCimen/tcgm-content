@@ -185,6 +185,8 @@ Add one line for every correction he makes.
 - Don't reuse the same format every time. Pick the cover and visuals for the story: the logo can be the main image, and
   a real-looking chat beats a button. Read the app in `F:\Alejandro\Documents\Projects\TCGM` to see how the process works.
 - New content is a reel, never a reused published post (2026-11-24).
+- One topic = one post. Before planning, check the topic isn't already published in any format; ask him if unsure
+  (como-comprar was built as a reel after it had already been posted, 2026-11-24).
 
 ## Examples
 

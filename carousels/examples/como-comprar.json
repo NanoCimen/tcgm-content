@@ -1,0 +1,67 @@
+{
+  "slug": "como-comprar",
+  "handle": "@tcg.rd",
+  "format": "reel",
+  "source": {"kind": "idea", "ref": "brief from Alejandro, 2026-11-24", "transcript": "source.txt"},
+  "caption": "Así compras cartas en Tcg.rd. Link en la bio.\n\nBuscas en el mercado y ofreces tu precio.\nCuando el vendedor acepta, la carta queda reservada para ti y coordinan por WhatsApp.",
+  "cta": "link",
+  "sources": [
+    {"asset": "assets/cards/me2pt5-238-team-rockets-mimikyu.png", "provenance": "Pokémon TCG API, card me2pt5-238, image https://images.scrydex.com/pokemon/me2pt5-238/large. Rights risk accepted by Alejandro for listing-style use. Not live on the site: example price."},
+    {"asset": "assets/cards/me2pt5-226-psyduck.png", "provenance": "Pokémon TCG API, card me2pt5-226, image https://images.scrydex.com/pokemon/me2pt5-226/large. Rights risk accepted by Alejandro for listing-style use. Not live on the site: example price."},
+    {"asset": "assets/cards/me2pt5-231-ionos-wattrel.png", "provenance": "Pokémon TCG API, card me2pt5-231, image https://images.scrydex.com/pokemon/me2pt5-231/large. Rights risk accepted by Alejandro for listing-style use. Not live on the site: example price."}
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "kicker": "Compra en Tcg.rd",
+      "head": "Cómo *comprar* cartas en Tcg.rd",
+      "sub": "4 pasos, con una carta de ejemplo.",
+      "hero": {"kind": "listing", "card": "assets/cards/me2pt5-238-team-rockets-mimikyu.png", "name": "Team Rocket's Mimikyu",
+               "set": "Ascended Heroes", "price": "RD$1,500", "variant": "Illustration Rare"}
+    },
+    {
+      "type": "listing",
+      "head": "Paso 1: *Busca tu carta*",
+      "foot": "Precios de ejemplo, en RD$.",
+      "hover": 1,
+      "rows": [
+        ["Psyduck", "Ascended Heroes", "RD$900", "assets/cards/me2pt5-226-psyduck.png", "Illustration Rare"],
+        ["Team Rocket's Mimikyu", "Ascended Heroes", "RD$1,500", "assets/cards/me2pt5-238-team-rockets-mimikyu.png", "Illustration Rare"],
+        ["Iono's Wattrel", "Ascended Heroes", "RD$650", "assets/cards/me2pt5-231-ionos-wattrel.png", "Illustration Rare"]
+      ]
+    },
+    {
+      "type": "flow",
+      "head": "Paso 2: *Haz tu oferta*",
+      "sub": "Ejemplo de oferta.",
+      "foot": "O cómprala al precio de lista con Comprar ahora.",
+      "pieces": [{"piece": "offer_modal", "name": "Team Rocket's Mimikyu", "set": "Ascended Heroes", "offer": 1300, "list_price": "RD$1,500"}]
+    },
+    {
+      "type": "flow",
+      "head": "Paso 3: *Reservada* para ti",
+      "sub": "Cuando el vendedor acepta.",
+      "foot": "Nadie más la puede comprar mientras coordinan.",
+      "pieces": [{"piece": "accepted_offer", "role": "buyer", "card": "assets/cards/me2pt5-238-team-rockets-mimikyu.png",
+                  "name": "Team Rocket's Mimikyu", "set": "Ascended Heroes", "price": "RD$1,300"}]
+    },
+    {
+      "type": "flow",
+      "head": "Paso 4: *Escríbele* por WhatsApp",
+      "foot": "Coordina la entrega y el pago directo con el vendedor.",
+      "pieces": [
+        {
+          "piece": "whatsapp_chat",
+          "contact": "Carla",
+          "status": "Chat de ejemplo",
+          "messages": [
+            {"from": "me", "time": "5:40 p. m.", "text": "¡Hola Carla! Vi que aceptaste mi oferta de RD$1,300 por *Team Rocket's Mimikyu* (Ascended Heroes) en TCGRD.\n\n¿Cuándo y dónde coordinamos la entrega y el pago?"},
+            {"from": "them", "time": "5:44 p. m.", "text": "¡Hola! ¿Te queda bien el sábado en la tarde?"},
+            {"from": "me", "time": "5:45 p. m.", "text": "Perfecto, allá nos vemos."}
+          ]
+        }
+      ]
+    },
+    {"type": "statement", "head": "Encuentra tu próxima *carta*", "sub": "Link en la bio"}
+  ]
+}

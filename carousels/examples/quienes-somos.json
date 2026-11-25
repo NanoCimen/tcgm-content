@@ -1,0 +1,120 @@
+{
+  "slug": "quienes-somos",
+  "handle": "@tcg.rd",
+  "source": {
+    "kind": "idea",
+    "ref": "brief from Alejandro",
+    "transcript": "source.txt"
+  },
+  "caption": "Hola, somos Tcg.rd, el mercado de cartas de República Dominicana. Link en la bio.\n\nSomos coleccionistas dominicanos. Aquí compras y vendes directo con otros coleccionistas, con precios en RD$ y el trato por WhatsApp.\nHoy, Pokémon. Magic, One Piece y Yu-Gi-Oh! llegan próximamente.",
+  "cta": "link",
+  "sources": [
+    {
+      "asset": "assets/cards/me2-106-meowth.png",
+      "provenance": "Pokémon TCG API, images.pokemontcg.io/me2/106_hires.png. Rights risk accepted by Alejandro for listing-style use."
+    },
+    {
+      "asset": "assets/cards/me2pt5-222-ethans-magcargo.png",
+      "provenance": "Pokémon TCG API, card me2pt5-222, image https://images.scrydex.com/pokemon/me2pt5-222/large. Rights risk accepted by Alejandro for listing-style use."
+    }
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "kicker": "Quiénes somos",
+      "head": "Hola, somos *Tcg.rd*",
+      "sub": "El mercado de cartas de República Dominicana.",
+      "hero": {
+        "kind": "logo"
+      }
+    },
+    {
+      "type": "statement",
+      "head": "Somos *coleccionistas* dominicanos",
+      "sub": "Y creamos Tcg.rd"
+    },
+    {
+      "type": "card",
+      "head": "De coleccionista a *coleccionista*",
+      "foot": "Cada carta la publica otro coleccionista.",
+      "src": "assets/cards/me2pt5-222-ethans-magcargo.png",
+      "name": "Ethan's Magcargo",
+      "set": "Ascended Heroes",
+      "price": "RD$550",
+      "variant": "Illustration Rare"
+    },
+    {
+      "type": "flow",
+      "head": "El trato se cierra *por WhatsApp*",
+      "foot": "Tcg.rd te abre el chat con el mensaje ya escrito.",
+      "pieces": [
+        {
+          "piece": "whatsapp_chat",
+          "contact": "Ana",
+          "status": "Chat de ejemplo",
+          "messages": [
+            {
+              "from": "me",
+              "time": "3:12 p. m.",
+              "text": "¡Hola Ana! Acabo de comprar tu carta *Meowth* (Phantasmal Flames) en TCGRD al precio de lista (RD$1,200).\n\n¿Cuándo y dónde coordinamos la entrega y el pago?"
+            },
+            {
+              "from": "them",
+              "time": "3:15 p. m.",
+              "text": "¡Hola! ¿Te queda bien el sábado en la tarde?"
+            },
+            {
+              "from": "me",
+              "time": "3:16 p. m.",
+              "text": "Sí, perfecto. Te pago por transferencia."
+            },
+            {
+              "from": "them",
+              "time": "3:16 p. m.",
+              "text": "Trato hecho. Nos vemos el sábado."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "head": "No somos una *tienda*",
+      "foot": "Tcg.rd no procesa ni retiene tu dinero.",
+      "left": {
+        "title": "Tcg.rd",
+        "items": [
+          "Muestra las cartas",
+          "Conecta coleccionistas"
+        ]
+      },
+      "right": {
+        "title": "Comprador y vendedor",
+        "items": [
+          "Acuerdan el pago",
+          "Acuerdan la entrega"
+        ]
+      }
+    },
+    {
+      "type": "rows",
+      "head": "Empezamos con *Pokémon*",
+      "foot": "Ya puedes comprar y vender Pokémon.",
+      "rows": [
+        [
+          "Hoy",
+          "Pokémon"
+        ],
+        [
+          "Próximamente",
+          "Magic, One Piece y Yu-Gi-Oh!"
+        ]
+      ]
+    },
+    {
+      "type": "statement",
+      "head": "Mira qué hay en el *mercado*",
+      "sub": "Link en la bio"
+    }
+  ]
+}
